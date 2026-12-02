@@ -1,0 +1,14 @@
+# Environment files (never commit secrets)
+.env
+**/.env
+
+# Node
+node_modules/
+backend/error.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

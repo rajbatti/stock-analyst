@@ -1,0 +1,1192 @@
+{
+  "shortlisted": [
+    {
+      "symbol": "BANKINDIA-EQ",
+      "token": "4745",
+      "dropPercentage": 6.425041186161459,
+      "recoveryTimeDays": 9.823529411764707,
+      "timesRecovered": 17,
+      "lastPrice": 136.32,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "SAIL-EQ",
+      "token": "2963",
+      "dropPercentage": 9.908197077516437,
+      "recoveryTimeDays": 10.75,
+      "timesRecovered": 20,
+      "lastPrice": 165.85,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "KEI-EQ",
+      "token": "13310",
+      "dropPercentage": 9.805382251606295,
+      "recoveryTimeDays": 17.714285714285715,
+      "timesRecovered": 28,
+      "lastPrice": 4843,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "BSE-EQ",
+      "token": "19585",
+      "dropPercentage": 14.434188710994524,
+      "recoveryTimeDays": 18.875,
+      "timesRecovered": 16,
+      "lastPrice": 3457.8,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "SJVN-EQ",
+      "token": "18883",
+      "dropPercentage": 6.831015011706368,
+      "recoveryTimeDays": 21.105263157894736,
+      "timesRecovered": 38,
+      "lastPrice": 67.65,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "GODFRYPHLP-EQ",
+      "token": "1181",
+      "dropPercentage": 11.720990873533248,
+      "recoveryTimeDays": 21.266666666666666,
+      "timesRecovered": 15,
+      "lastPrice": 2031.3,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "TATAELXSI-EQ",
+      "token": "3411",
+      "dropPercentage": 11.884671209623852,
+      "recoveryTimeDays": 22.25,
+      "timesRecovered": 8,
+      "lastPrice": 3581.8,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "NMDC-EQ",
+      "token": "15332",
+      "dropPercentage": 7.709226877818106,
+      "recoveryTimeDays": 24.666666666666668,
+      "timesRecovered": 33,
+      "lastPrice": 83.92,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "IGL-EQ",
+      "token": "11262",
+      "dropPercentage": 7.840019569471638,
+      "recoveryTimeDays": 25.875,
+      "timesRecovered": 8,
+      "lastPrice": 150.7,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 9.308084486525855,
+      "recoveryTimeDays": 26.67391304347826,
+      "timesRecovered": 46,
+      "lastPrice": 31130,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "INDUSTOWER-EQ",
+      "token": "29135",
+      "dropPercentage": 9.401709401709393,
+      "recoveryTimeDays": 27.454545454545453,
+      "timesRecovered": 11,
+      "lastPrice": 381.6,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "RVNL-EQ",
+      "token": "9552",
+      "dropPercentage": 5.11017748435222,
+      "recoveryTimeDays": 28.325581395348838,
+      "timesRecovered": 43,
+      "lastPrice": 221.34,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 9.114610491187813,
+      "recoveryTimeDays": 29.548387096774192,
+      "timesRecovered": 31,
+      "lastPrice": 87.15,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "IDEA-EQ",
+      "token": "14366",
+      "dropPercentage": 13.087248322147657,
+      "recoveryTimeDays": 31.46153846153846,
+      "timesRecovered": 13,
+      "lastPrice": 12.95,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "HUDCO-EQ",
+      "token": "20825",
+      "dropPercentage": 5.4599377674056875,
+      "recoveryTimeDays": 48.40909090909091,
+      "timesRecovered": 44,
+      "lastPrice": 194.45,
+      "date": "2026-07-28"
+    },
+    {
+      "symbol": "BANKINDIA-EQ",
+      "token": "4745",
+      "dropPercentage": 5.512081274025261,
+      "recoveryTimeDays": 8.76,
+      "timesRecovered": 25,
+      "lastPrice": 137.65,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "SAIL-EQ",
+      "token": "2963",
+      "dropPercentage": 7.132380900646421,
+      "recoveryTimeDays": 10.653846153846153,
+      "timesRecovered": 26,
+      "lastPrice": 170.96,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "POLYCAB-EQ",
+      "token": "9590",
+      "dropPercentage": 5.306677831274858,
+      "recoveryTimeDays": 13.59016393442623,
+      "timesRecovered": 61,
+      "lastPrice": 9047,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "NATIONALUM-EQ",
+      "token": "6364",
+      "dropPercentage": 8.531245853787988,
+      "recoveryTimeDays": 13.6,
+      "timesRecovered": 5,
+      "lastPrice": 344.7,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "KEI-EQ",
+      "token": "13310",
+      "dropPercentage": 9.72157556569513,
+      "recoveryTimeDays": 17.17241379310345,
+      "timesRecovered": 29,
+      "lastPrice": 4847.5,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "IGL-EQ",
+      "token": "11262",
+      "dropPercentage": 6.488502935420752,
+      "recoveryTimeDays": 18.25,
+      "timesRecovered": 12,
+      "lastPrice": 152.91,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "GODFRYPHLP-EQ",
+      "token": "1181",
+      "dropPercentage": 9.778357235984354,
+      "recoveryTimeDays": 19.125,
+      "timesRecovered": 16,
+      "lastPrice": 2076,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "NMDC-EQ",
+      "token": "15332",
+      "dropPercentage": 5.58671505553724,
+      "recoveryTimeDays": 20.613636363636363,
+      "timesRecovered": 44,
+      "lastPrice": 85.85,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "INDUSTOWER-EQ",
+      "token": "29135",
+      "dropPercentage": 8.321462488129159,
+      "recoveryTimeDays": 21.076923076923077,
+      "timesRecovered": 13,
+      "lastPrice": 386.15,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "BSE-EQ",
+      "token": "19585",
+      "dropPercentage": 12.365445052089772,
+      "recoveryTimeDays": 21.095238095238095,
+      "timesRecovered": 21,
+      "lastPrice": 3541.4,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 7.720320466132556,
+      "recoveryTimeDays": 26.813953488372093,
+      "timesRecovered": 43,
+      "lastPrice": 31675,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "IDEA-EQ",
+      "token": "14366",
+      "dropPercentage": 12.416107382550333,
+      "recoveryTimeDays": 29.785714285714285,
+      "timesRecovered": 14,
+      "lastPrice": 13.05,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 7.049744498905,
+      "recoveryTimeDays": 31.023255813953487,
+      "timesRecovered": 43,
+      "lastPrice": 89.13,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "HUDCO-EQ",
+      "token": "20825",
+      "dropPercentage": 5.090431738623103,
+      "recoveryTimeDays": 45.78260869565217,
+      "timesRecovered": 46,
+      "lastPrice": 195.21,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "TATAELXSI-EQ",
+      "token": "3411",
+      "dropPercentage": 9.631233240670127,
+      "recoveryTimeDays": 56.73913043478261,
+      "timesRecovered": 23,
+      "lastPrice": 3673.4,
+      "date": "2026-07-29"
+    },
+    {
+      "symbol": "BANKINDIA-EQ",
+      "token": "4745",
+      "dropPercentage": 6.161526362579492,
+      "recoveryTimeDays": 9.526315789473685,
+      "timesRecovered": 19,
+      "lastPrice": 137.22,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "SAIL-EQ",
+      "token": "2963",
+      "dropPercentage": 7.374938359541932,
+      "recoveryTimeDays": 10.653846153846153,
+      "timesRecovered": 26,
+      "lastPrice": 169.05,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "MCX-EQ",
+      "token": "31181",
+      "dropPercentage": 7.549385274209142,
+      "recoveryTimeDays": 11.2,
+      "timesRecovered": 10,
+      "lastPrice": 2677,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "ICICIGI-EQ",
+      "token": "21770",
+      "dropPercentage": 5.547546277607971,
+      "recoveryTimeDays": 14.587301587301587,
+      "timesRecovered": 63,
+      "lastPrice": 1637.9,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "POLYCAB-EQ",
+      "token": "9590",
+      "dropPercentage": 6.906655504395144,
+      "recoveryTimeDays": 14.903846153846153,
+      "timesRecovered": 52,
+      "lastPrice": 8896,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "GVT&D-EQ",
+      "token": "16783",
+      "dropPercentage": 12.552283841431688,
+      "recoveryTimeDays": 15.166666666666666,
+      "timesRecovered": 6,
+      "lastPrice": 4202.3,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "KEI-EQ",
+      "token": "13310",
+      "dropPercentage": 12.105118578884717,
+      "recoveryTimeDays": 16.72222222222222,
+      "timesRecovered": 18,
+      "lastPrice": 4799.5,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "MFSL-EQ",
+      "token": "2142",
+      "dropPercentage": 7.460492466005143,
+      "recoveryTimeDays": 17.25581395348837,
+      "timesRecovered": 43,
+      "lastPrice": 1510.8,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "BSE-EQ",
+      "token": "19585",
+      "dropPercentage": 14.437712069801256,
+      "recoveryTimeDays": 17.8,
+      "timesRecovered": 15,
+      "lastPrice": 3530.3,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "SJVN-EQ",
+      "token": "18883",
+      "dropPercentage": 6.412359857806943,
+      "recoveryTimeDays": 21.972972972972972,
+      "timesRecovered": 37,
+      "lastPrice": 68.45,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 9.929384637555843,
+      "recoveryTimeDays": 26.28,
+      "timesRecovered": 50,
+      "lastPrice": 31250,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 8.40543881334981,
+      "recoveryTimeDays": 26.84375,
+      "timesRecovered": 32,
+      "lastPrice": 88.92,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "IGL-EQ",
+      "token": "11262",
+      "dropPercentage": 10.541209762999642,
+      "recoveryTimeDays": 27.333333333333332,
+      "timesRecovered": 6,
+      "lastPrice": 151.74,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "RVNL-EQ",
+      "token": "9552",
+      "dropPercentage": 7.017104714226114,
+      "recoveryTimeDays": 31.833333333333332,
+      "timesRecovered": 36,
+      "lastPrice": 222.88,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "IDEA-EQ",
+      "token": "14366",
+      "dropPercentage": 13.91304347826087,
+      "recoveryTimeDays": 35.23076923076923,
+      "timesRecovered": 13,
+      "lastPrice": 12.87,
+      "date": "2026-07-30"
+    },
+    {
+      "symbol": "BANKINDIA-EQ",
+      "token": "4745",
+      "dropPercentage": 5.299649893595112,
+      "recoveryTimeDays": 8.538461538461538,
+      "timesRecovered": 26,
+      "lastPrice": 137.95,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "MCX-EQ",
+      "token": "31181",
+      "dropPercentage": 6.695778748180505,
+      "recoveryTimeDays": 9.357142857142858,
+      "timesRecovered": 14,
+      "lastPrice": 2692.2,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "SAIL-EQ",
+      "token": "2963",
+      "dropPercentage": 6.608099895021828,
+      "recoveryTimeDays": 10.37037037037037,
+      "timesRecovered": 27,
+      "lastPrice": 169.03,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "POLYCAB-EQ",
+      "token": "9590",
+      "dropPercentage": 5.056560496272741,
+      "recoveryTimeDays": 13.253968253968255,
+      "timesRecovered": 63,
+      "lastPrice": 9106.5,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "GVT&D-EQ",
+      "token": "16783",
+      "dropPercentage": 11.271421241662386,
+      "recoveryTimeDays": 15.5,
+      "timesRecovered": 12,
+      "lastPrice": 4323.3,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "KEI-EQ",
+      "token": "13310",
+      "dropPercentage": 7.193910702682632,
+      "recoveryTimeDays": 16.853658536585368,
+      "timesRecovered": 41,
+      "lastPrice": 4999,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "INDUSTOWER-EQ",
+      "token": "29135",
+      "dropPercentage": 5.015179113539764,
+      "recoveryTimeDays": 18.736842105263158,
+      "timesRecovered": 19,
+      "lastPrice": 391.1,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "MFSL-EQ",
+      "token": "2142",
+      "dropPercentage": 7.027228183340567,
+      "recoveryTimeDays": 18.962962962962962,
+      "timesRecovered": 54,
+      "lastPrice": 1499,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "BSE-EQ",
+      "token": "19585",
+      "dropPercentage": 12.401499135114353,
+      "recoveryTimeDays": 19.77777777777778,
+      "timesRecovered": 18,
+      "lastPrice": 3646.2,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "ICICIGI-EQ",
+      "token": "21770",
+      "dropPercentage": 8.965014577259469,
+      "recoveryTimeDays": 19.82608695652174,
+      "timesRecovered": 23,
+      "lastPrice": 1623.7,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "SJVN-EQ",
+      "token": "18883",
+      "dropPercentage": 6.854893443735574,
+      "recoveryTimeDays": 21.105263157894736,
+      "timesRecovered": 38,
+      "lastPrice": 68.62,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "ASTRAL-EQ",
+      "token": "14418",
+      "dropPercentage": 7.378516624040926,
+      "recoveryTimeDays": 22.72222222222222,
+      "timesRecovered": 18,
+      "lastPrice": 1448.6,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 7.383419689119171,
+      "recoveryTimeDays": 26.166666666666668,
+      "timesRecovered": 42,
+      "lastPrice": 32175,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 8.685854757758875,
+      "recoveryTimeDays": 27.64516129032258,
+      "timesRecovered": 31,
+      "lastPrice": 89.15,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "RVNL-EQ",
+      "token": "9552",
+      "dropPercentage": 6.494152774321969,
+      "recoveryTimeDays": 32.5,
+      "timesRecovered": 38,
+      "lastPrice": 225.48,
+      "date": "2026-08-02"
+    },
+    {
+      "symbol": "MUTHOOTFIN-EQ",
+      "token": "23650",
+      "dropPercentage": 7.523751639422918,
+      "recoveryTimeDays": 8.083333333333334,
+      "timesRecovered": 12,
+      "lastPrice": 2890.9,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "MCX-EQ",
+      "token": "31181",
+      "dropPercentage": 5.984735002496618,
+      "recoveryTimeDays": 9.166666666666666,
+      "timesRecovered": 18,
+      "lastPrice": 2636,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "SAIL-EQ",
+      "token": "2963",
+      "dropPercentage": 5.3040821993890646,
+      "recoveryTimeDays": 9.482758620689655,
+      "timesRecovered": 29,
+      "lastPrice": 170.5,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "ASTRAL-EQ",
+      "token": "14418",
+      "dropPercentage": 5.972375332339013,
+      "recoveryTimeDays": 14.970588235294118,
+      "timesRecovered": 34,
+      "lastPrice": 1450,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "POLYCAB-EQ",
+      "token": "9590",
+      "dropPercentage": 10.393732024199148,
+      "recoveryTimeDays": 15.346153846153847,
+      "timesRecovered": 26,
+      "lastPrice": 9035,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "KEI-EQ",
+      "token": "13310",
+      "dropPercentage": 10.792044041910847,
+      "recoveryTimeDays": 16.48,
+      "timesRecovered": 25,
+      "lastPrice": 5023.3,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "BSE-EQ",
+      "token": "19585",
+      "dropPercentage": 11.074075916621059,
+      "recoveryTimeDays": 18.52,
+      "timesRecovered": 25,
+      "lastPrice": 3575,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "MFSL-EQ",
+      "token": "2142",
+      "dropPercentage": 8.105193793805784,
+      "recoveryTimeDays": 20,
+      "timesRecovered": 32,
+      "lastPrice": 1534,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "IGL-EQ",
+      "token": "11262",
+      "dropPercentage": 6.819809069212416,
+      "recoveryTimeDays": 20.416666666666668,
+      "timesRecovered": 12,
+      "lastPrice": 156.17,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "NMDC-EQ",
+      "token": "15332",
+      "dropPercentage": 5.8357837593304644,
+      "recoveryTimeDays": 21.333333333333332,
+      "timesRecovered": 42,
+      "lastPrice": 83.26,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "BDL-EQ",
+      "token": "2144",
+      "dropPercentage": 8.25688073394496,
+      "recoveryTimeDays": 24.836734693877553,
+      "timesRecovered": 49,
+      "lastPrice": 1260,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 13.36767895878525,
+      "recoveryTimeDays": 26.13157894736842,
+      "timesRecovered": 38,
+      "lastPrice": 31950,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 9.305597427394236,
+      "recoveryTimeDays": 27.464285714285715,
+      "timesRecovered": 28,
+      "lastPrice": 90.25,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "IDEA-EQ",
+      "token": "14366",
+      "dropPercentage": 13.806970509383381,
+      "recoveryTimeDays": 35.23076923076923,
+      "timesRecovered": 13,
+      "lastPrice": 12.86,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "SUZLON-EQ",
+      "token": "12018",
+      "dropPercentage": 17.65202702702703,
+      "recoveryTimeDays": 39.80769230769231,
+      "timesRecovered": 26,
+      "lastPrice": 48.75,
+      "date": "2026-08-03"
+    },
+    {
+      "symbol": "BSE-EQ",
+      "token": "19585",
+      "dropPercentage": 10.104529616724744,
+      "recoveryTimeDays": 9.6,
+      "timesRecovered": 5,
+      "lastPrice": 3534.6,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 7.705455063381285,
+      "recoveryTimeDays": 11.6,
+      "timesRecovered": 10,
+      "lastPrice": 32400,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "UPL-EQ",
+      "token": "11287",
+      "dropPercentage": 10.036624327904619,
+      "recoveryTimeDays": 14,
+      "timesRecovered": 5,
+      "lastPrice": 577.25,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "GVT&D-EQ",
+      "token": "16783",
+      "dropPercentage": 7.759882869692533,
+      "recoveryTimeDays": 15.545454545454545,
+      "timesRecovered": 22,
+      "lastPrice": 4410,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "ASTRAL-EQ",
+      "token": "14418",
+      "dropPercentage": 6.026069299796948,
+      "recoveryTimeDays": 15.857142857142858,
+      "timesRecovered": 28,
+      "lastPrice": 1434.7,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "OIL-EQ",
+      "token": "17438",
+      "dropPercentage": 8.283412518074783,
+      "recoveryTimeDays": 16.24137931034483,
+      "timesRecovered": 29,
+      "lastPrice": 444,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "NMDC-EQ",
+      "token": "15332",
+      "dropPercentage": 9.977966635190437,
+      "recoveryTimeDays": 23.727272727272727,
+      "timesRecovered": 11,
+      "lastPrice": 85.8,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 8.03765387400434,
+      "recoveryTimeDays": 23.75862068965517,
+      "timesRecovered": 29,
+      "lastPrice": 88.9,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "IDEA-EQ",
+      "token": "14366",
+      "dropPercentage": 9.604519774011296,
+      "recoveryTimeDays": 34.391304347826086,
+      "timesRecovered": 23,
+      "lastPrice": 12.8,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "ATGL-EQ",
+      "token": "6066",
+      "dropPercentage": 10.539863171442112,
+      "recoveryTimeDays": 74.12676056338029,
+      "timesRecovered": 71,
+      "lastPrice": 660.35,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "SUZLON-EQ",
+      "token": "12018",
+      "dropPercentage": 11.68378576669113,
+      "recoveryTimeDays": 76.51063829787235,
+      "timesRecovered": 47,
+      "lastPrice": 48.15,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "TATACOMM-EQ",
+      "token": "3721",
+      "dropPercentage": 8.309726156751656,
+      "recoveryTimeDays": 84.89473684210526,
+      "timesRecovered": 57,
+      "lastPrice": 1747.8,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "TIINDIA-EQ",
+      "token": "312",
+      "dropPercentage": 10.377085543446803,
+      "recoveryTimeDays": 98.41176470588235,
+      "timesRecovered": 17,
+      "lastPrice": 2787.9,
+      "date": "2026-08-05"
+    },
+    {
+      "symbol": "MUTHOOTFIN-EQ",
+      "token": "23650",
+      "dropPercentage": 10.070534132927332,
+      "recoveryTimeDays": 7.8,
+      "timesRecovered": 5,
+      "lastPrice": 2894.2,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 9.349246945154874,
+      "recoveryTimeDays": 11.266666666666667,
+      "timesRecovered": 15,
+      "lastPrice": 31900,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "GVT&D-EQ",
+      "token": "16783",
+      "dropPercentage": 12.041494611743381,
+      "recoveryTimeDays": 14.857142857142858,
+      "timesRecovered": 14,
+      "lastPrice": 4366.7,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "ASTRAL-EQ",
+      "token": "14418",
+      "dropPercentage": 6.174767388899738,
+      "recoveryTimeDays": 15.68,
+      "timesRecovered": 25,
+      "lastPrice": 1442,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "OIL-EQ",
+      "token": "17438",
+      "dropPercentage": 9.563091964558506,
+      "recoveryTimeDays": 19.846153846153847,
+      "timesRecovered": 13,
+      "lastPrice": 444,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "SJVN-EQ",
+      "token": "18883",
+      "dropPercentage": 6.554690700532564,
+      "recoveryTimeDays": 24.884615384615383,
+      "timesRecovered": 26,
+      "lastPrice": 68.43,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "NMDC-EQ",
+      "token": "15332",
+      "dropPercentage": 10.245730945439403,
+      "recoveryTimeDays": 25.125,
+      "timesRecovered": 8,
+      "lastPrice": 86.2,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 6.746736292428192,
+      "recoveryTimeDays": 25.736842105263158,
+      "timesRecovered": 38,
+      "lastPrice": 89.29,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "IDEA-EQ",
+      "token": "14366",
+      "dropPercentage": 14.949494949494943,
+      "recoveryTimeDays": 38.26315789473684,
+      "timesRecovered": 38,
+      "lastPrice": 12.63,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "SUZLON-EQ",
+      "token": "12018",
+      "dropPercentage": 11.580882352941172,
+      "recoveryTimeDays": 75.82978723404256,
+      "timesRecovered": 47,
+      "lastPrice": 48.1,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "ATGL-EQ",
+      "token": "6066",
+      "dropPercentage": 7.9919175027870715,
+      "recoveryTimeDays": 79.1875,
+      "timesRecovered": 64,
+      "lastPrice": 660.25,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "LICHSGFIN-EQ",
+      "token": "1997",
+      "dropPercentage": 6.697459584295612,
+      "recoveryTimeDays": 87.7012987012987,
+      "timesRecovered": 77,
+      "lastPrice": 505,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "TATACOMM-EQ",
+      "token": "3721",
+      "dropPercentage": 10.24978021409733,
+      "recoveryTimeDays": 89.45283018867924,
+      "timesRecovered": 53,
+      "lastPrice": 1735.5,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "TIINDIA-EQ",
+      "token": "312",
+      "dropPercentage": 10.305517555859542,
+      "recoveryTimeDays": 93.9375,
+      "timesRecovered": 16,
+      "lastPrice": 2753.8,
+      "date": "2026-08-07"
+    },
+    {
+      "symbol": "MUTHOOTFIN-EQ",
+      "token": "23650",
+      "dropPercentage": 8.82417894437959,
+      "recoveryTimeDays": 7.8,
+      "timesRecovered": 5,
+      "lastPrice": 2890,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "ICICIGI-EQ",
+      "token": "21770",
+      "dropPercentage": 5.418662357897172,
+      "recoveryTimeDays": 10.555555555555555,
+      "timesRecovered": 36,
+      "lastPrice": 1639,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "GVT&D-EQ",
+      "token": "16783",
+      "dropPercentage": 15.482158655263934,
+      "recoveryTimeDays": 10.777777777777779,
+      "timesRecovered": 9,
+      "lastPrice": 4299,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "POWERINDIA-EQ",
+      "token": "18457",
+      "dropPercentage": 10.746064339493499,
+      "recoveryTimeDays": 11.947368421052632,
+      "timesRecovered": 19,
+      "lastPrice": 32600,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "MFSL-EQ",
+      "token": "2142",
+      "dropPercentage": 5.31773632627252,
+      "recoveryTimeDays": 12.23728813559322,
+      "timesRecovered": 59,
+      "lastPrice": 1497.4,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "IGL-EQ",
+      "token": "11262",
+      "dropPercentage": 6.238815180499854,
+      "recoveryTimeDays": 12.833333333333334,
+      "timesRecovered": 12,
+      "lastPrice": 151.94,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "UPL-EQ",
+      "token": "11287",
+      "dropPercentage": 10.34968317296409,
+      "recoveryTimeDays": 14,
+      "timesRecovered": 5,
+      "lastPrice": 573,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "ASTRAL-EQ",
+      "token": "14418",
+      "dropPercentage": 6.796617827405922,
+      "recoveryTimeDays": 14.565217391304348,
+      "timesRecovered": 23,
+      "lastPrice": 1444,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "POLYCAB-EQ",
+      "token": "9590",
+      "dropPercentage": 5.140210959608953,
+      "recoveryTimeDays": 15.462962962962964,
+      "timesRecovered": 54,
+      "lastPrice": 9218,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "OIL-EQ",
+      "token": "17438",
+      "dropPercentage": 9.42933115156473,
+      "recoveryTimeDays": 19.846153846153847,
+      "timesRecovered": 13,
+      "lastPrice": 442.8,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "SUPREMEIND-EQ",
+      "token": "3363",
+      "dropPercentage": 5.512243329307131,
+      "recoveryTimeDays": 22.956521739130434,
+      "timesRecovered": 23,
+      "lastPrice": 3442,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 7.6098271913387485,
+      "recoveryTimeDays": 23.612903225806452,
+      "timesRecovered": 31,
+      "lastPrice": 88.75,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "SJVN-EQ",
+      "token": "18883",
+      "dropPercentage": 7.825851078258523,
+      "recoveryTimeDays": 25.875,
+      "timesRecovered": 24,
+      "lastPrice": 67.96,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "NMDC-EQ",
+      "token": "15332",
+      "dropPercentage": 10.327349524815206,
+      "recoveryTimeDays": 26.142857142857142,
+      "timesRecovered": 7,
+      "lastPrice": 84.92,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "TATAELXSI-EQ",
+      "token": "3411",
+      "dropPercentage": 11.971503073197985,
+      "recoveryTimeDays": 28.75,
+      "timesRecovered": 16,
+      "lastPrice": 3781,
+      "date": "2026-08-10"
+    },
+    {
+      "symbol": "MUTHOOTFIN-EQ",
+      "token": "23650",
+      "dropPercentage": 8.701715694223727,
+      "recoveryTimeDays": 8.615384615384615,
+      "timesRecovered": 13,
+      "lastPrice": 2815,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "PIIND-EQ",
+      "token": "24184",
+      "dropPercentage": 6.931539867045064,
+      "recoveryTimeDays": 9.571428571428571,
+      "timesRecovered": 7,
+      "lastPrice": 2394,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "MFSL-EQ",
+      "token": "2142",
+      "dropPercentage": 5.811044833557816,
+      "recoveryTimeDays": 11.9375,
+      "timesRecovered": 48,
+      "lastPrice": 1468.5,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "KEI-EQ",
+      "token": "13310",
+      "dropPercentage": 7.176225027333268,
+      "recoveryTimeDays": 12.08108108108108,
+      "timesRecovered": 37,
+      "lastPrice": 4669.5,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "POLYCAB-EQ",
+      "token": "9590",
+      "dropPercentage": 9.529997834091402,
+      "recoveryTimeDays": 15.454545454545455,
+      "timesRecovered": 22,
+      "lastPrice": 8354,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "VOLTAS-EQ",
+      "token": "3718",
+      "dropPercentage": 8.758774728781107,
+      "recoveryTimeDays": 17.586206896551722,
+      "timesRecovered": 29,
+      "lastPrice": 1143.8,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "RVNL-EQ",
+      "token": "9552",
+      "dropPercentage": 7.889467360832995,
+      "recoveryTimeDays": 20.76923076923077,
+      "timesRecovered": 26,
+      "lastPrice": 207,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "IRFC-EQ",
+      "token": "2029",
+      "dropPercentage": 6.982857142857142,
+      "recoveryTimeDays": 21.7,
+      "timesRecovered": 30,
+      "lastPrice": 81.39,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "TATAELXSI-EQ",
+      "token": "3411",
+      "dropPercentage": 6.639805718070425,
+      "recoveryTimeDays": 22.4,
+      "timesRecovered": 40,
+      "lastPrice": 3383,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "HAVELLS-EQ",
+      "token": "9819",
+      "dropPercentage": 7.236297400231815,
+      "recoveryTimeDays": 26.533333333333335,
+      "timesRecovered": 60,
+      "lastPrice": 1120.4,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "BDL-EQ",
+      "token": "2144",
+      "dropPercentage": 8.920293106026632,
+      "recoveryTimeDays": 30.06382978723404,
+      "timesRecovered": 47,
+      "lastPrice": 1218.1,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "TATAINVEST-EQ",
+      "token": "1621",
+      "dropPercentage": 6.687778029103525,
+      "recoveryTimeDays": 31.4390243902439,
+      "timesRecovered": 41,
+      "lastPrice": 618.8,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "SRF-EQ",
+      "token": "3273",
+      "dropPercentage": 6.993910315556376,
+      "recoveryTimeDays": 33.45161290322581,
+      "timesRecovered": 31,
+      "lastPrice": 2520,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "COLPAL-EQ",
+      "token": "15141",
+      "dropPercentage": 10.895500222761246,
+      "recoveryTimeDays": 36.029411764705884,
+      "timesRecovered": 34,
+      "lastPrice": 1800,
+      "date": "2026-09-09"
+    },
+    {
+      "symbol": "BLUESTARCO-EQ",
+      "token": "8311",
+      "dropPercentage": 7.486664973329939,
+      "recoveryTimeDays": 40.84126984126984,
+      "timesRecovered": 63,
+      "lastPrice": 1456.9,
+      "date": "2026-09-09"
+    }
+  ]
+}

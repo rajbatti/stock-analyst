@@ -1,0 +1,12 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic-settings>=2.6.0
+smartapi-python>=1.5.5
+pyotp>=2.9.0
+logzero>=1.7.0
+websocket-client>=1.8.0
+confluent-kafka>=2.6.0
+redis>=5.2.0
+boto3>=1.35.0
+pytest>=8.3.0
+httpx>=0.28.0

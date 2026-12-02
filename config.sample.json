@@ -1,0 +1,36 @@
+{
+  "smartapi": {
+    "api_key": "your_angelone_api_key",
+    "client_code": "your_angelone_client_code",
+    "password": "your_angelone_pin_or_password",
+    "totp_secret": "your_angelone_totp_base32_secret"
+  },
+  "kafka": {
+    "bootstrap_servers": "127.0.0.1:9092",
+    "topic": "smartapi.ticks",
+    "group_id": "redis-updater-group",
+    "security_protocol": null,
+    "sasl_mechanism": null,
+    "sasl_username": null,
+    "sasl_password": null
+  },
+  "redis": {
+    "url": "redis://:your_redis_password@127.0.0.1:6379/0",
+    "tick_ttl_seconds": 86400
+  },
+  "postgres": {
+    "dsn": "postgresql://postgres:your_pg_password@127.0.0.1:5432/stock_market"
+  },
+  "backend": {
+    "port": 3001,
+    "data_loader_url": "http://127.0.0.1:8001",
+    "data_loader_secret": "change_me_to_a_strong_shared_secret",
+    "mongodb_uri": "",
+    "megabull_api_key": ""
+  },
+  "data_loader": {
+    "host": "0.0.0.0",
+    "port": 8001,
+    "control_secret": "change_me_to_a_strong_shared_secret"
+  }
+}
