@@ -2,21 +2,13 @@ const axios = require('axios');
 
 const getBaseUrl = () => (process.env.DATA_LOADER_URL || 'http://127.0.0.1:8001').replace(/\/+$/, '');
 
-const buildHeaders = () => {
-  const headers = { 'Content-Type': 'application/json' };
-  if (process.env.DATA_LOADER_SECRET) {
-    headers['X-Control-Secret'] = process.env.DATA_LOADER_SECRET;
-  }
-  return headers;
-};
-
 const requestDataLoader = async (method, endpoint, data) => {
   try {
     const response = await axios({
       method,
       url: `${getBaseUrl()}${endpoint}`,
       data,
-      headers: buildHeaders(),
+      headers: { 'Content-Type': 'application/json' },
       timeout: 15000,
     });
     return response.data;

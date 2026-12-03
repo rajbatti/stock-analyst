@@ -17,13 +17,6 @@ const mapSecretToEnv = (secretData) => {
       backend.data_loader_url ??
       secretData.DATA_LOADER_URL ??
       (dataLoader.port ? `http://127.0.0.1:${dataLoader.port}` : undefined),
-    DATA_LOADER_SECRET:
-      backend.data_loader_secret ??
-      dataLoader.control_secret ??
-      secretData.DATA_LOADER_SECRET ??
-      secretData.CONTROL_SECRET,
-    MONGODB_URI: backend.mongodb_uri ?? secretData.MONGODB_URI,
-    MEGABULL_API_KEY: backend.megabull_api_key ?? secretData.MEGABULL_API_KEY,
     REDIS_URL: redis.url ?? secretData.REDIS_URL,
     POSTGRES_DSN: postgres.dsn ?? secretData.POSTGRES_DSN,
   };

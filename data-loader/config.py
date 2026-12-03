@@ -38,9 +38,9 @@ class Settings(BaseSettings):
     kafka_sasl_username: Optional[str] = None
     kafka_sasl_password: Optional[str] = None
 
-    # EC2 Redis settings
+    # EC2 Redis settings (default TTL = 10 minutes)
     redis_url: str = "redis://localhost:6379/0"
-    redis_tick_ttl_seconds: int = 86400
+    redis_tick_ttl_seconds: int = 600
 
     # Optional EC2 Postgres DSN
     postgres_dsn: Optional[str] = None
@@ -48,7 +48,6 @@ class Settings(BaseSettings):
     # FastAPI control server settings
     data_loader_host: str = "0.0.0.0"
     data_loader_port: int = 8001
-    control_secret: Optional[str] = None
 
     def validate_smartapi_credentials(self) -> None:
         """Ensure all required Angel One credentials are present before streaming."""

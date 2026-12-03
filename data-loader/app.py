@@ -1,11 +1,10 @@
 """FastAPI control server for the data-loader streaming service."""
 
 from contextlib import asynccontextmanager
-import hmac
 import logging
 from typing import List, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 import uvicorn
 
@@ -19,7 +18,10 @@ logging.basicConfig(
 
 
 class StartStreamRequest(BaseModel):
-    tokens: List[str] = Field(..., min_length=1, description="SmartAPI instrument tokens")
+    tokens: Optional[List[str]] = Field(
+        default=None,
+        description="SmartAPI instrument tokens (optional when Postgres shortlisted_stocks has today's tokens)",
+    )
     exchange_type: int = Field(default=1, description="1=nse_cm, 2=nfo, 3=bse_cm")
     mode: int = Field(default=2, ge=1, le=3, description="1=LTP, 2=Quote, 3=Snap Quote")
 
@@ -53,17 +55,6 @@ def create_app(
     app.state.settings = cfg
     app.state.manager = stream_manager
 
-    def verify_control_secret(
-        x_control_secret: Optional[str] = Header(default=None),
-    ) -> None:
-        expected = cfg.control_secret
-        if expected:
-            if not x_control_secret or not hmac.compare_digest(x_control_secret, expected):
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Invalid or missing X-Control-Secret header",
-                )
-
     @app.get("/health")
     def health() -> dict:
         status_payload = stream_manager.status(check_connections=True)
@@ -72,13 +63,14 @@ def create_app(
             "stream_state": status_payload["state"],
             "redis_connected": status_payload.get("redis_connected", False),
             "kafka_connected": status_payload.get("kafka_connected", False),
+            "postgres_connected": status_payload.get("postgres_connected", False),
         }
 
-    @app.get("/stream/status", dependencies=[Depends(verify_control_secret)])
+    @app.get("/stream/status")
     def stream_status() -> dict:
         return stream_manager.status(check_connections=True)
 
-    @app.post("/stream/start", dependencies=[Depends(verify_control_secret)])
+    @app.post("/stream/start")
     def stream_start(payload: StartStreamRequest) -> dict:
         try:
             return stream_manager.start(
@@ -89,11 +81,11 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    @app.post("/stream/stop", dependencies=[Depends(verify_control_secret)])
+    @app.post("/stream/stop")
     def stream_stop() -> dict:
         return stream_manager.stop()
 
-    @app.post("/stream/subscribe", dependencies=[Depends(verify_control_secret)])
+    @app.post("/stream/subscribe")
     def stream_subscribe(payload: TokensUpdateRequest) -> dict:
         return stream_manager.subscribe(
             tokens=payload.tokens,
@@ -101,7 +93,7 @@ def create_app(
             mode=payload.mode,
         )
 
-    @app.post("/stream/unsubscribe", dependencies=[Depends(verify_control_secret)])
+    @app.post("/stream/unsubscribe")
     def stream_unsubscribe(payload: TokensUpdateRequest) -> dict:
         return stream_manager.unsubscribe(
             tokens=payload.tokens,

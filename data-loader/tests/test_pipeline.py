@@ -116,14 +116,13 @@ def test_consumer_updates_redis_hash_zset_and_pubsub():
     fake_pipe.execute.assert_called_once()
 
 
-def test_fastapi_control_endpoints_require_secret_and_manage_stream():
+def test_fastapi_control_endpoints_manage_stream():
     settings = Settings(
         _env_file=None,
         api_key="k",
         client_code="c",
         password="p",
         totp_secret="JBSWY3DPEHPK3PXP",
-        control_secret="super-secret",
     )
 
     fake_producer = MagicMock()
@@ -173,30 +172,25 @@ def test_fastapi_control_endpoints_require_secret_and_manage_stream():
     app = create_app(settings=settings, manager=manager)
     client = TestClient(app)
 
-    # Missing secret rejected
-    resp = client.post("/stream/start", json={"tokens": ["3045"]})
-    assert resp.status_code == 401
-
-    headers = {"X-Control-Secret": "super-secret"}
-    resp = client.post("/stream/start", headers=headers, json={"tokens": ["3045", "1594"]})
+    resp = client.post("/stream/start", json={"tokens": ["3045", "1594"]})
     assert resp.status_code == 200
     assert resp.json()["state"] == "running"
     assert resp.json()["subscribed_tokens"] == ["3045", "1594"]
 
-    resp = client.post("/stream/subscribe", headers=headers, json={"tokens": ["2885"]})
+    resp = client.post("/stream/subscribe", json={"tokens": ["2885"]})
     assert resp.status_code == 200
     assert resp.json()["subscribed_tokens"] == ["1594", "2885", "3045"]
 
-    resp = client.post("/stream/unsubscribe", headers=headers, json={"tokens": ["1594"]})
+    resp = client.post("/stream/unsubscribe", json={"tokens": ["1594"]})
     assert resp.status_code == 200
     assert resp.json()["subscribed_tokens"] == ["2885", "3045"]
 
-    resp = client.get("/stream/status", headers=headers)
+    resp = client.get("/stream/status")
     assert resp.status_code == 200
     assert resp.json()["redis_connected"] is True
     assert resp.json()["kafka_connected"] is True
 
-    resp = client.post("/stream/stop", headers=headers)
+    resp = client.post("/stream/stop")
     assert resp.status_code == 200
     assert resp.json()["state"] == "stopped"
 
@@ -225,9 +219,45 @@ def test_secrets_manager_hydrates_settings_from_sample_config(monkeypatch):
     assert hydrated.client_code == "your_angelone_client_code"
     assert hydrated.kafka_bootstrap_servers == "127.0.0.1:9092"
     assert hydrated.redis_url == "redis://:your_redis_password@127.0.0.1:6379/0"
-    assert hydrated.control_secret == "change_me_to_a_strong_shared_secret"
+    assert hydrated.redis_tick_ttl_seconds == 600
     assert hydrated.data_loader_port == 8001
 
     parsed = json.loads(sample_json)
     extracted = extract_settings_dict(parsed)
     assert extracted["postgres_dsn"].startswith("postgresql://")
+    assert "mongodb_uri" not in (parsed.get("backend") or {})
+
+
+def test_default_redis_ttl_is_10_minutes():
+    settings = Settings(_env_file=None)
+    assert settings.redis_tick_ttl_seconds == 600
+
+
+def test_start_falls_back_to_postgres_tokens(monkeypatch):
+    settings = Settings(
+        _env_file=None,
+        api_key="k",
+        client_code="c",
+        password="p",
+        totp_secret="JBSWY3DPEHPK3PXP",
+        postgres_dsn="postgresql://postgres:pw@127.0.0.1:5432/stock_market",
+    )
+    fake_producer = MagicMock()
+    fake_producer.state = "stopped"
+    fake_producer.subscribed_tokens = ["3045", "1594"]
+    fake_producer.ticks_produced = 0
+    fake_producer.last_tick_at = None
+    fake_producer.last_error = None
+
+    fake_consumer = MagicMock()
+    fake_consumer.state = "stopped"
+    fake_consumer.ticks_consumed = 0
+    fake_consumer.last_consumed_at = None
+    fake_consumer.last_error = None
+
+    monkeypatch.setattr("manager.fetch_shortlisted_tokens", lambda dsn: ["3045", "1594"])
+    manager = StreamManager(settings=settings, producer=fake_producer, consumer=fake_consumer)
+    manager.start()
+
+    fake_consumer.start.assert_called_once()
+    fake_producer.start.assert_called_once_with(["3045", "1594"], exchange_type=1, mode=2)

@@ -5,6 +5,7 @@ import threading
 from typing import Iterable, List, Optional
 
 from config import Settings
+from postgres_store import check_postgres_connection, fetch_shortlisted_tokens
 from redis_consumer import KafkaToRedisConsumer
 from ws_producer import SmartAPIKafkaProducer
 
@@ -27,15 +28,19 @@ class StreamManager:
 
     def start(
         self,
-        tokens: Iterable[str],
+        tokens: Optional[Iterable[str]] = None,
         exchange_type: int = 1,
         mode: int = 2,
     ) -> dict:
         """Validate credentials and start consumer + WebSocket producer."""
         self._settings.validate_smartapi_credentials()
-        token_list = [str(t).strip() for t in tokens if str(t).strip()]
+        token_list = [str(t).strip() for t in (tokens or []) if str(t).strip()]
+        if not token_list and self._settings.postgres_dsn:
+            token_list = fetch_shortlisted_tokens(self._settings.postgres_dsn)
         if not token_list:
-            raise ValueError("At least one token must be provided to start streaming")
+            raise ValueError(
+                "No tokens provided and none found in Postgres shortlisted_stocks for today"
+            )
 
         with self._lock:
             self.consumer.start()
@@ -103,6 +108,7 @@ class StreamManager:
         if check_connections:
             result["redis_connected"] = self.consumer.check_redis_connection()
             result["kafka_connected"] = self._check_kafka_connection()
+            result["postgres_connected"] = check_postgres_connection(self._settings.postgres_dsn)
 
         return result
 

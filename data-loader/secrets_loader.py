@@ -15,7 +15,6 @@ def extract_settings_dict(secret_data: Dict[str, Any]) -> Dict[str, Any]:
     redis_cfg = secret_data.get("redis") or {}
     postgres = secret_data.get("postgres") or {}
     data_loader = secret_data.get("data_loader") or {}
-    backend = secret_data.get("backend") or {}
 
     mapped = {
         # SmartAPI
@@ -51,11 +50,6 @@ def extract_settings_dict(secret_data: Dict[str, Any]) -> Dict[str, Any]:
         # Control server
         "data_loader_host": data_loader.get("host", secret_data.get("DATA_LOADER_HOST")),
         "data_loader_port": data_loader.get("port", secret_data.get("DATA_LOADER_PORT")),
-        "control_secret": (
-            data_loader.get("control_secret")
-            or backend.get("data_loader_secret")
-            or secret_data.get("CONTROL_SECRET")
-        ),
     }
     return {k: v for k, v in mapped.items() if v is not None}
 
