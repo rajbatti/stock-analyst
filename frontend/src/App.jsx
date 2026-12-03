@@ -9,9 +9,14 @@ import {
   RefreshCw,
   Search,
   DollarSign,
+  History,
+  LayoutDashboard,
+  Clock,
+  Zap,
 } from 'lucide-react';
 import ShortlistedStocks from './components/ShortlistedStocks';
 import TradesTable from './components/TradesTable';
+import TradeHistoryPage from './components/TradeHistoryPage';
 
 const API_URL = '/api';
 
@@ -29,11 +34,31 @@ function App() {
     liveTicks: {},
     streamStatus: { state: 'stopped', ticks_produced: 0, ticks_consumed: 0, subscribed_tokens: [] },
     recommendStatus: { running: false },
+    schedulerStatus: { enabled: true, running: false, stage: 'idle', schedule: '09:15 AM IST (Mon-Fri)' },
   });
   const [backendOnline, setBackendOnline] = useState(false);
   const [busyAction, setBusyAction] = useState(null);
   const [notice, setNotice] = useState(null);
   const [nowMs, setNowMs] = useState(Date.now());
+  const [page, setPage] = useState(() =>
+    window.location.pathname === '/history' ? 'history' : 'desk'
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPage(window.location.pathname === '/history' ? 'history' : 'desk');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = (target) => {
+    const targetPath = target === 'history' ? '/history' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setPage(target);
+  };
 
   const fetchState = useCallback(async () => {
     try {
@@ -108,8 +133,45 @@ function App() {
             <Activity size={14} />
             Stream: {state.streamStatus?.state || 'stopped'} ({state.streamStatus?.ticks_consumed || 0} ticks)
           </div>
+          <div
+            className="status-badge"
+            style={{
+              background: state.schedulerStatus?.enabled
+                ? 'rgba(16, 185, 129, 0.1)'
+                : 'rgba(148, 163, 184, 0.1)',
+              color: state.schedulerStatus?.enabled ? 'var(--success)' : 'var(--text-secondary)',
+              borderColor: state.schedulerStatus?.enabled
+                ? 'rgba(16, 185, 129, 0.25)'
+                : 'var(--border)',
+            }}
+          >
+            <Clock size={14} />
+            {state.schedulerStatus?.running
+              ? `Auto Pipeline: ${state.schedulerStatus.stage}`
+              : `Auto 09:15 IST: ${state.schedulerStatus?.enabled ? 'ON' : 'OFF'}`}
+          </div>
         </div>
       </header>
+
+      <nav className="page-tabs">
+        <button
+          className={`tab-btn ${page === 'desk' ? 'active' : ''}`}
+          onClick={() => navigate('desk')}
+        >
+          <LayoutDashboard size={16} /> Trading Desk
+        </button>
+        <button
+          className={`tab-btn ${page === 'history' ? 'active' : ''}`}
+          onClick={() => navigate('history')}
+        >
+          <History size={16} /> Trade History &amp; Day-Wise P&amp;L
+        </button>
+      </nav>
+
+      {page === 'history' ? (
+        <TradeHistoryPage />
+      ) : (
+        <>
 
       <section className="wallet-strip">
         <div className="stat-card">
@@ -235,7 +297,46 @@ function App() {
           >
             <RefreshCw size={15} /> Reset Wallet
           </button>
+
+          <button
+            className="btn btn-outline"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runAction(
+                'toggle-scheduler',
+                () => axios.post(`${API_URL}/scheduler/toggle`),
+                (data) =>
+                  `09:15 AM IST auto-schedule turned ${data.schedulerStatus?.enabled ? 'ON' : 'OFF'}`
+              )
+            }
+          >
+            <Clock size={15} />
+            {state.schedulerStatus?.enabled ? 'Disable 09:15 Auto' : 'Enable 09:15 Auto'}
+          </button>
+
+          <button
+            className="btn btn-secondary"
+            disabled={busyAction !== null || state.schedulerStatus?.running}
+            onClick={() =>
+              runAction(
+                'run-now',
+                () => axios.post(`${API_URL}/scheduler/run-now`),
+                (data) => data.message || 'Full auto pipeline started'
+              )
+            }
+          >
+            <Zap size={15} />
+            {state.schedulerStatus?.running
+              ? `Running (${state.schedulerStatus.stage})...`
+              : 'Run Full Pipeline Now'}
+          </button>
         </div>
+
+        {state.schedulerStatus?.lastError && (
+          <div className="notice notice-error">
+            Scheduler error: {state.schedulerStatus.lastError}
+          </div>
+        )}
 
         {notice && (
           <div className={`notice ${notice.type === 'error' ? 'notice-error' : 'notice-success'}`}>
@@ -248,7 +349,7 @@ function App() {
         <section className="card">
           <div className="card-header">
             <TrendingUp size={22} />
-            <h2>Recommended Stocks (Today)</h2>
+            <h2>Recommended Stocks (Today — {state.shortlisted.length})</h2>
           </div>
           <ShortlistedStocks stocks={state.shortlisted} liveTicks={state.liveTicks} />
         </section>
@@ -273,6 +374,8 @@ function App() {
           />
         </section>
       </main>
+        </>
+      )}
     </div>
   );
 }

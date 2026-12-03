@@ -21,6 +21,7 @@ const registerRoutes = () => {
   const dataLoaderClient = require('./services/dataLoaderClient');
   const { getLatestTicksForTokens } = require('./services/redisClient');
   const tradeEngine = require('./services/tradeEngine');
+  const marketScheduler = require('./services/marketScheduler');
 
   const getTodayShortlisted = async () => {
     const today = new Date().toISOString().split('T')[0];
@@ -92,6 +93,7 @@ const registerRoutes = () => {
         liveTicks,
         streamStatus,
         recommendStatus: getRecommendStatus(),
+        schedulerStatus: marketScheduler.getSchedulerStatus(),
       });
     } catch (error) {
       return res.status(500).json({ error: error.message });
@@ -109,7 +111,7 @@ const registerRoutes = () => {
 
   app.post('/api/recommend', async (req, res) => {
     try {
-      const limit = Number(req.body?.limit) > 0 ? Number(req.body.limit) : 5;
+      const limit = Number(req.body?.limit) > 0 ? Number(req.body.limit) : 20;
       const stocks = await recommendStocks({ limit });
       return res.json({
         message: `Recommended ${stocks.length} stocks`,
@@ -164,6 +166,68 @@ const registerRoutes = () => {
       return res.json(result);
     } catch (error) {
       return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/scheduler/toggle', (req, res) => {
+    const current = marketScheduler.getSchedulerStatus();
+    const next =
+      typeof req.body?.enabled === 'boolean' ? req.body.enabled : !current.enabled;
+    return res.json({ schedulerStatus: marketScheduler.setSchedulerEnabled(next) });
+  });
+
+  app.post('/api/scheduler/run-now', (req, res) => {
+    const status = marketScheduler.getSchedulerStatus();
+    if (status.running) {
+      return res.status(409).json({ error: 'Pipeline is already running' });
+    }
+    marketScheduler.runFullTradingPipeline().catch(() => {});
+    return res.json({
+      message: 'Full pipeline started (Recommend -> Prepare Data -> Start Trade)',
+      schedulerStatus: marketScheduler.getSchedulerStatus(),
+    });
+  });
+
+  app.get('/api/trades/history', async (req, res) => {
+    try {
+      const { from, to, status, symbol, limit } = req.query || {};
+      const [trades, dailyPnl] = await Promise.all([
+        Trade.getHistory({ fromDate: from, toDate: to, status, symbol, limit }),
+        Trade.getDailyPnl({ fromDate: from, toDate: to, symbol }),
+      ]);
+
+      const closedTrades = dailyPnl.reduce((sum, d) => sum + d.closedTrades, 0);
+      const winningTrades = dailyPnl.reduce((sum, d) => sum + d.winningTrades, 0);
+      const losingTrades = dailyPnl.reduce((sum, d) => sum + d.losingTrades, 0);
+      const totalTrades = dailyPnl.reduce((sum, d) => sum + d.totalTrades, 0);
+      const totalRealizedPnl = Number(
+        dailyPnl.reduce((sum, d) => sum + d.realizedPnl, 0).toFixed(2)
+      );
+
+      let bestDay = null;
+      let worstDay = null;
+      for (const day of dailyPnl) {
+        if (day.closedTrades === 0) continue;
+        if (!bestDay || day.realizedPnl > bestDay.realizedPnl) bestDay = day;
+        if (!worstDay || day.realizedPnl < worstDay.realizedPnl) worstDay = day;
+      }
+
+      return res.json({
+        trades,
+        dailyPnl,
+        summary: {
+          totalTrades,
+          closedTrades,
+          winningTrades,
+          losingTrades,
+          winRate: closedTrades > 0 ? Number(((winningTrades / closedTrades) * 100).toFixed(1)) : 0,
+          totalRealizedPnl,
+          bestDay,
+          worstDay,
+        },
+      });
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
     }
   });
 
@@ -223,10 +287,12 @@ const startServer = async () => {
 
   const { initDB } = require('./db/models');
   const { initTradeMonitor } = require('./services/tradeEngine');
+  const { startScheduler } = require('./services/marketScheduler');
 
   registerRoutes();
   await initDB();
   await initTradeMonitor();
+  startScheduler();
 
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {

@@ -10,7 +10,17 @@ let lastRecommendResult = {
   lastError: null,
 };
 
-const recommendStocks = async ({ limit = 5 } = {}) => {
+const passesMomentumFilter = ({ openPrice, previousClose, currentPrice }) => {
+  const open = Number(openPrice);
+  const prevClose = Number(previousClose);
+  const current = Number(currentPrice);
+  if (!Number.isFinite(open) || !Number.isFinite(prevClose) || !Number.isFinite(current)) {
+    return false;
+  }
+  return open > prevClose && current > open;
+};
+
+const recommendStocks = async ({ limit = 20 } = {}) => {
   if (currentRunPromise) {
     return currentRunPromise;
   }
@@ -94,6 +104,26 @@ const recommendStocks = async ({ limit = 5 } = {}) => {
 
           if (similarDrops < 5) continue;
 
+          const previousCandle = candles[candles.length - 2];
+          let openPrice = Number(currentCandle[1]);
+          let previousClose = Number(previousCandle[4]);
+          let livePrice = Number(currentPrice);
+
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          const ltpData = await angelOne.getLTP('NSE', stock.token, stock.symbol);
+          if (ltpData) {
+            if (Number(ltpData.open) > 0) openPrice = Number(ltpData.open);
+            if (Number(ltpData.close) > 0) previousClose = Number(ltpData.close);
+            if (Number(ltpData.ltp) > 0) livePrice = Number(ltpData.ltp);
+          }
+
+          if (!passesMomentumFilter({ openPrice, previousClose, currentPrice: livePrice })) {
+            console.log(
+              `Skipping ${stock.symbol}: failed open>prevClose (${openPrice}>${previousClose}) & current>open (${livePrice}>${openPrice})`
+            );
+            continue;
+          }
+
           const recoveryTimeDays = totalRecoveryTime / similarDrops;
           candidates.push({
             symbol: stock.symbol,
@@ -101,7 +131,7 @@ const recommendStocks = async ({ limit = 5 } = {}) => {
             dropPercentage,
             recoveryTimeDays,
             timesRecovered: similarDrops,
-            lastPrice: currentPrice,
+            lastPrice: livePrice,
           });
         } catch (error) {
           console.error(`Error processing ${stock.symbol}:`, error.message);
@@ -159,4 +189,5 @@ const getRecommendStatus = () => ({ ...lastRecommendResult });
 module.exports = {
   recommendStocks,
   getRecommendStatus,
+  passesMomentumFilter,
 };

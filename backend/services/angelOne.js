@@ -69,11 +69,11 @@ const getHistoricalData = async (token, fromDate, toDate, interval = 'ONE_DAY', 
   }
 };
 
-const getLTP = async (exchange, symboltoken) => {
+const getLTP = async (exchange, symboltoken, tradingsymbol = '') => {
   try {
     const data = await getSmartApi().getLTPData({
       exchange,
-      tradingsymbol: '', // optional if token is provided usually, but need to check
+      tradingsymbol,
       symboltoken
     });
     if (data.status) {

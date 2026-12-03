@@ -271,6 +271,100 @@ const Trade = {
     return res.rows.map(mapTradeRow);
   },
 
+  getHistory: async ({ fromDate, toDate, status, symbol, limit = 500 } = {}) => {
+    const db = getPool();
+    const conditions = [];
+    const params = [];
+
+    if (fromDate) {
+      params.push(fromDate);
+      conditions.push(`DATE(COALESCE(sell_time, buy_time) AT TIME ZONE 'Asia/Kolkata') >= $${params.length}`);
+    }
+    if (toDate) {
+      params.push(toDate);
+      conditions.push(`DATE(COALESCE(sell_time, buy_time) AT TIME ZONE 'Asia/Kolkata') <= $${params.length}`);
+    }
+    if (status && (status === 'OPEN' || status === 'CLOSED')) {
+      params.push(status);
+      conditions.push(`status = $${params.length}`);
+    }
+    if (symbol && symbol.trim()) {
+      params.push(`%${symbol.trim().toUpperCase()}%`);
+      conditions.push(`UPPER(symbol) LIKE $${params.length}`);
+    }
+
+    params.push(Math.min(Math.max(Number(limit) || 500, 1), 2000));
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await db.query(
+      `SELECT * FROM trades
+       ${whereClause}
+       ORDER BY COALESCE(sell_time, buy_time) DESC, id DESC
+       LIMIT $${params.length}`,
+      params
+    );
+    return res.rows.map(mapTradeRow);
+  },
+
+  getDailyPnl: async ({ fromDate, toDate, symbol } = {}) => {
+    const db = getPool();
+    const conditions = [];
+    const params = [];
+
+    if (fromDate) {
+      params.push(fromDate);
+      conditions.push(`DATE(COALESCE(sell_time, buy_time) AT TIME ZONE 'Asia/Kolkata') >= $${params.length}`);
+    }
+    if (toDate) {
+      params.push(toDate);
+      conditions.push(`DATE(COALESCE(sell_time, buy_time) AT TIME ZONE 'Asia/Kolkata') <= $${params.length}`);
+    }
+    if (symbol && symbol.trim()) {
+      params.push(`%${symbol.trim().toUpperCase()}%`);
+      conditions.push(`UPPER(symbol) LIKE $${params.length}`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const res = await db.query(
+      `SELECT
+         DATE(COALESCE(sell_time, buy_time) AT TIME ZONE 'Asia/Kolkata')::text AS trade_date,
+         COUNT(*)::int AS total_trades,
+         COUNT(*) FILTER (WHERE status = 'CLOSED')::int AS closed_trades,
+         COUNT(*) FILTER (WHERE status = 'OPEN')::int AS open_trades,
+         COUNT(*) FILTER (WHERE status = 'CLOSED' AND pnl > 0)::int AS winning_trades,
+         COUNT(*) FILTER (WHERE status = 'CLOSED' AND pnl < 0)::int AS losing_trades,
+         COUNT(*) FILTER (WHERE sell_reason = 'TARGET_1PCT')::int AS target_hits,
+         COUNT(*) FILTER (WHERE sell_reason = 'TIMEOUT_10M')::int AS timeouts,
+         COALESCE(SUM(invested_amount), 0) AS total_invested,
+         COALESCE(SUM(pnl) FILTER (WHERE status = 'CLOSED'), 0) AS realized_pnl
+       FROM trades
+       ${whereClause}
+       GROUP BY trade_date
+       ORDER BY trade_date DESC`,
+      params
+    );
+
+    return res.rows.map((row) => {
+      const closedTrades = Number(row.closed_trades);
+      const winningTrades = Number(row.winning_trades);
+      const totalInvested = Number(row.total_invested);
+      const realizedPnl = Number(Number(row.realized_pnl).toFixed(2));
+      return {
+        date: row.trade_date,
+        totalTrades: Number(row.total_trades),
+        closedTrades,
+        openTrades: Number(row.open_trades),
+        winningTrades,
+        losingTrades: Number(row.losing_trades),
+        targetHits: Number(row.target_hits),
+        timeouts: Number(row.timeouts),
+        totalInvested: Number(totalInvested.toFixed(2)),
+        realizedPnl,
+        winRate: closedTrades > 0 ? Number(((winningTrades / closedTrades) * 100).toFixed(1)) : 0,
+        roiPct: totalInvested > 0 ? Number(((realizedPnl / totalInvested) * 100).toFixed(2)) : 0,
+      };
+    });
+  },
+
   executeBuyBatch: async (orders, { holdMinutes = 10 } = {}) =>
     withTransaction(async (client) => {
       const walletRes = await client.query(
