@@ -16,44 +16,29 @@ app.use(express.json());
 app.use(express.static(FRONTEND_DIST));
 
 const registerRoutes = () => {
-  const { ShortlistedStock } = require('./db/models');
-  const { run10PMJob } = require('./cron/jobs');
+  const { ShortlistedStock, Wallet, Trade } = require('./db/models');
+  const { recommendStocks, getRecommendStatus } = require('./services/recommender');
   const dataLoaderClient = require('./services/dataLoaderClient');
+  const { getLatestTicksForTokens } = require('./services/redisClient');
+  const tradeEngine = require('./services/tradeEngine');
 
-  // API Endpoints
-  app.get('/api/shortlisted', async (req, res) => {
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      const stocks = await ShortlistedStock.find({ date: today })
-        .sort({ dropPercentage: -1 });
-      res.json(stocks);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  });
+  const getTodayShortlisted = async () => {
+    const today = new Date().toISOString().split('T')[0];
+    return ShortlistedStock.find({ date: today }).sort({ dropPercentage: -1 });
+  };
 
-  app.get('/api/status', (req, res) => {
-    res.json({ status: 'running', serverTime: new Date() });
-  });
-
-  app.post('/api/trigger-10pm', (req, res) => {
-    run10PMJob().catch(console.error);
-    res.json({ message: '10 PM job triggered manually' });
-  });
-
-  app.post('/api/stream/start', async (req, res) => {
+  const handlePrepareData = async (req, res) => {
     try {
       let { tokens, exchangeType = 1, mode = 2 } = req.body || {};
 
       if (!Array.isArray(tokens) || tokens.length === 0) {
-        const today = new Date().toISOString().split('T')[0];
-        const shortlisted = await ShortlistedStock.find({ date: today }).sort({ dropPercentage: -1 });
+        const shortlisted = await getTodayShortlisted();
         tokens = [...new Set(shortlisted.map((s) => String(s.token)).filter(Boolean))];
       }
 
       if (!tokens || tokens.length === 0) {
         return res.status(400).json({
-          error: 'No tokens provided and no shortlisted stocks found for today',
+          error: "No shortlisted stocks found for today. Click 'Recommend Stocks' first.",
         });
       }
 
@@ -62,7 +47,81 @@ const registerRoutes = () => {
     } catch (error) {
       return res.status(error.statusCode || 500).json({ error: error.message });
     }
+  };
+
+  app.get('/api/status', (req, res) => {
+    res.json({ status: 'running', serverTime: new Date().toISOString() });
   });
+
+  app.get('/api/state', async (req, res) => {
+    try {
+      const [wallet, shortlisted, trades] = await Promise.all([
+        Wallet.get(),
+        getTodayShortlisted(),
+        Trade.findAll({ limit: 100 }),
+      ]);
+
+      const tokensToFetch = [
+        ...new Set([
+          ...shortlisted.map((s) => String(s.token)),
+          ...trades.filter((t) => t.status === 'OPEN').map((t) => String(t.token)),
+        ]),
+      ];
+
+      let liveTicks = {};
+      if (tokensToFetch.length > 0) {
+        try {
+          liveTicks = await getLatestTicksForTokens(tokensToFetch);
+        } catch (_) {
+          liveTicks = {};
+        }
+      }
+
+      let streamStatus = { state: 'unreachable', subscribed_tokens: [], ticks_produced: 0, ticks_consumed: 0 };
+      try {
+        streamStatus = await dataLoaderClient.getStreamStatus();
+      } catch (err) {
+        streamStatus.last_error = err.message;
+      }
+
+      return res.json({
+        serverTime: new Date().toISOString(),
+        wallet,
+        shortlisted,
+        trades,
+        liveTicks,
+        streamStatus,
+        recommendStatus: getRecommendStatus(),
+      });
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get('/api/shortlisted', async (req, res) => {
+    try {
+      const stocks = await getTodayShortlisted();
+      res.json(stocks);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/recommend', async (req, res) => {
+    try {
+      const limit = Number(req.body?.limit) > 0 ? Number(req.body.limit) : 5;
+      const stocks = await recommendStocks({ limit });
+      return res.json({
+        message: `Recommended ${stocks.length} stocks`,
+        shortlisted: stocks,
+      });
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/prepare-data', handlePrepareData);
+  app.post('/api/stream/start', handlePrepareData);
 
   app.post('/api/stream/stop', async (req, res) => {
     try {
@@ -108,6 +167,43 @@ const registerRoutes = () => {
     }
   });
 
+  app.post('/api/trades/start', async (req, res) => {
+    try {
+      const result = await tradeEngine.startTrades({ tokens: req.body?.tokens });
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/trades/close-all', async (req, res) => {
+    try {
+      const result = await tradeEngine.closeAllOpenTrades();
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/trades/:id/sell', async (req, res) => {
+    try {
+      const result = await tradeEngine.sellTradeManually(req.params.id);
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/wallet/reset', async (req, res) => {
+    try {
+      const clearTrades = Boolean(req.body?.clearTrades);
+      const wallet = await Wallet.reset({ clearTrades });
+      return res.json({ wallet });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  });
+
   // Return JSON 404 for unknown API routes before SPA fallback
   app.use('/api', (req, res) => {
     res.status(404).json({ error: 'API route not found' });
@@ -126,13 +222,11 @@ const startServer = async () => {
   await loadSecrets();
 
   const { initDB } = require('./db/models');
-  const { scheduleJobs } = require('./cron/jobs');
+  const { initTradeMonitor } = require('./services/tradeEngine');
 
   registerRoutes();
   await initDB();
-
-  // Initialize cron jobs
-  scheduleJobs();
+  await initTradeMonitor();
 
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {

@@ -18,10 +18,10 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "node-cron": "^4.6.0",
     "node-fetch": "^3.3.2",
     "otplib": "^13.4.1",
     "pg": "^8.23.1",
+    "redis": "^4.7.0",
     "smartapi-javascript": "^1.0.27",
     "totp-generator": "^2.0.1"
   }
