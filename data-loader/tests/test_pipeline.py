@@ -257,6 +257,7 @@ def test_start_falls_back_to_postgres_tokens(monkeypatch):
 
     monkeypatch.setattr("manager.fetch_shortlisted_tokens", lambda dsn: ["3045", "1594"])
     manager = StreamManager(settings=settings, producer=fake_producer, consumer=fake_consumer)
+    manager._ensure_kafka_topic = lambda: None
     manager.start()
 
     fake_consumer.start.assert_called_once()

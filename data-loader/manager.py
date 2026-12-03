@@ -43,6 +43,7 @@ class StreamManager:
             )
 
         with self._lock:
+            self._ensure_kafka_topic()
             self.consumer.start()
             self.producer.start(token_list, exchange_type=exchange_type, mode=mode)
             logger.info("Stream pipeline started for %d tokens", len(token_list))
@@ -111,6 +112,27 @@ class StreamManager:
             result["postgres_connected"] = check_postgres_connection(self._settings.postgres_dsn)
 
         return result
+
+    def _ensure_kafka_topic(self) -> None:
+        """Create the configured Kafka topic if it does not already exist."""
+        try:
+            from confluent_kafka import KafkaError, KafkaException
+            from confluent_kafka.admin import AdminClient, NewTopic
+
+            admin = AdminClient(self._settings.build_kafka_common_config())
+            topic = self._settings.kafka_topic
+            futures = admin.create_topics([NewTopic(topic, num_partitions=3, replication_factor=1)])
+            for _, future in futures.items():
+                try:
+                    future.result(timeout=5.0)
+                    logger.info("Created Kafka topic '%s'", topic)
+                except KafkaException as exc:
+                    err = exc.args[0] if exc.args else None
+                    if err is not None and err.code() == KafkaError.TOPIC_ALREADY_EXISTS:
+                        continue
+                    logger.warning("Kafka topic creation warning for '%s': %s", topic, exc)
+        except Exception as exc:
+            logger.warning("Unable to ensure Kafka topic '%s': %s", self._settings.kafka_topic, exc)
 
     def _check_kafka_connection(self) -> bool:
         try:
