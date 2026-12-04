@@ -2,7 +2,7 @@ const { ShortlistedStock, Wallet, Trade } = require('../db/models');
 const { getLatestTick, getLatestTicksForTokens, subscribeLiveTicks } = require('./redisClient');
 const { getIstDateString } = require('./recommender');
 
-const TARGET_MULTIPLIER = 1.01;
+const TARGET_MULTIPLIER = 1.005;
 const HOLD_MINUTES = 10;
 const MONITOR_INTERVAL_MS = 2000;
 
@@ -22,7 +22,7 @@ const evaluateTradeExit = (trade, currentLtp, nowMs = Date.now()) => {
     return {
       shouldSell: true,
       sellPrice: Number(numericLtp.toFixed(2)),
-      sellReason: 'TARGET_1PCT',
+      sellReason: 'TARGET_0_5PCT',
     };
   }
 

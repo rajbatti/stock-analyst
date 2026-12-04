@@ -11,6 +11,9 @@ const getReasonBadge = (trade) => {
   if (trade.status === 'OPEN') {
     return <span className="badge badge-pending">OPEN</span>;
   }
+  if (trade.sellReason === 'TARGET_0_5PCT') {
+    return <span className="badge badge-buy">TARGET +0.5%</span>;
+  }
   if (trade.sellReason === 'TARGET_1PCT') {
     return <span className="badge badge-buy">TARGET +1%</span>;
   }
@@ -39,7 +42,7 @@ const TradesTable = ({ trades = [], liveTicks = {}, nowMs, onSellTrade, busyActi
             <th>Strategy</th>
             <th>Qty</th>
             <th>Buy</th>
-            <th>Target (+1%)</th>
+            <th>Target (+0.5%)</th>
             <th>Current / Exit</th>
             <th>P&amp;L</th>
             <th>Timer</th>

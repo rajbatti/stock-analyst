@@ -258,7 +258,7 @@ function App() {
                 'trade',
                 () => axios.post(`${API_URL}/trades/start`),
                 (data) =>
-                  `Opened ${data.trades?.length || 0} Strategy 1 paper trade(s) (+1% / 10m)`
+                  `Opened ${data.trades?.length || 0} Strategy 1 paper trade(s) (+0.5% / 10m)`
               )
             }
           >
@@ -324,7 +324,7 @@ function App() {
                 'trade-2',
                 () => axios.post(`${API_URL}/trades/start-2`),
                 (data) =>
-                  `Opened ${data.trades?.length || 0} Strategy 2 paper trade(s) (+1% / 10m)`
+                  `Opened ${data.trades?.length || 0} Strategy 2 paper trade(s) (+0.5% / 10m)`
               )
             }
           >
@@ -462,7 +462,7 @@ function App() {
         <section className="card">
           <div className="card-header">
             <Activity size={22} />
-            <h2>Paper Trades (+1% Target / 10 Min Max Hold)</h2>
+            <h2>Paper Trades (+0.5% Target / 10 Min Max Hold)</h2>
           </div>
           <TradesTable
             trades={state.trades}

@@ -35,6 +35,9 @@ const getReasonBadge = (trade) => {
   if (trade.status === 'OPEN') {
     return <span className="badge badge-pending">OPEN</span>;
   }
+  if (trade.sellReason === 'TARGET_0_5PCT') {
+    return <span className="badge badge-buy">TARGET +0.5%</span>;
+  }
   if (trade.sellReason === 'TARGET_1PCT') {
     return <span className="badge badge-buy">TARGET +1%</span>;
   }
@@ -278,7 +281,7 @@ const TradeHistoryPage = () => {
                     <th>Trades</th>
                     <th>Wins / Losses</th>
                     <th>Win Rate</th>
-                    <th>+1% / 10m</th>
+                    <th>+0.5% / 10m</th>
                     <th>Invested</th>
                     <th>Day P&amp;L</th>
                     <th>ROI %</th>

@@ -376,7 +376,7 @@ const Trade = {
          COUNT(*) FILTER (WHERE status = 'OPEN')::int AS open_trades,
          COUNT(*) FILTER (WHERE status = 'CLOSED' AND pnl > 0)::int AS winning_trades,
          COUNT(*) FILTER (WHERE status = 'CLOSED' AND pnl < 0)::int AS losing_trades,
-         COUNT(*) FILTER (WHERE sell_reason = 'TARGET_1PCT')::int AS target_hits,
+         COUNT(*) FILTER (WHERE sell_reason IN ('TARGET_0_5PCT', 'TARGET_1PCT'))::int AS target_hits,
          COUNT(*) FILTER (WHERE sell_reason = 'TIMEOUT_10M')::int AS timeouts,
          COALESCE(SUM(invested_amount), 0) AS total_invested,
          COALESCE(SUM(pnl) FILTER (WHERE status = 'CLOSED'), 0) AS realized_pnl
