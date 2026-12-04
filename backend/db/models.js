@@ -58,6 +58,7 @@ const mapShortlistedRow = (row) => ({
   id: row.id,
   symbol: row.symbol,
   token: row.token,
+  strategy: row.strategy || 'strategy1',
   dropPercentage: Number(row.drop_percentage),
   recoveryTimeDays: Number(row.recovery_time_days),
   timesRecovered: Number(row.times_recovered),
@@ -76,6 +77,7 @@ const mapTradeRow = (row) => ({
   id: row.id,
   symbol: row.symbol,
   token: row.token,
+  strategy: row.strategy || 'strategy1',
   quantity: Number(row.quantity),
   buyPrice: Number(row.buy_price),
   targetPrice: Number(row.target_price),
@@ -96,6 +98,7 @@ const initDB = async () => {
       id SERIAL PRIMARY KEY,
       symbol TEXT NOT NULL,
       token TEXT NOT NULL,
+      strategy TEXT NOT NULL DEFAULT 'strategy1',
       drop_percentage DOUBLE PRECISION NOT NULL,
       recovery_time_days DOUBLE PRECISION NOT NULL,
       times_recovered INTEGER NOT NULL,
@@ -105,8 +108,12 @@ const initDB = async () => {
     );
   `);
   await db.query(`
+    ALTER TABLE shortlisted_stocks
+      ADD COLUMN IF NOT EXISTS strategy TEXT NOT NULL DEFAULT 'strategy1';
+  `);
+  await db.query(`
     CREATE INDEX IF NOT EXISTS idx_shortlisted_stocks_date
-      ON shortlisted_stocks (date);
+      ON shortlisted_stocks (date, strategy);
   `);
 
   await db.query(`
@@ -129,6 +136,7 @@ const initDB = async () => {
       id SERIAL PRIMARY KEY,
       symbol TEXT NOT NULL,
       token TEXT NOT NULL,
+      strategy TEXT NOT NULL DEFAULT 'strategy1',
       quantity INTEGER NOT NULL,
       buy_price DOUBLE PRECISION NOT NULL,
       target_price DOUBLE PRECISION NOT NULL,
@@ -143,8 +151,16 @@ const initDB = async () => {
     );
   `);
   await db.query(`
+    ALTER TABLE trades
+      ADD COLUMN IF NOT EXISTS strategy TEXT NOT NULL DEFAULT 'strategy1';
+  `);
+  await db.query(`
     CREATE INDEX IF NOT EXISTS idx_trades_status
       ON trades (status);
+  `);
+  await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_trades_strategy
+      ON trades (strategy);
   `);
   console.log('PostgreSQL DB ready (shortlisted_stocks, wallet, trades)');
 };
@@ -168,14 +184,19 @@ const ShortlistedStock = {
     sort: async (sortObj) => {
       const db = getPool();
       const params = [];
-      let whereClause = '';
+      const conditions = [];
       if (query && query.date) {
         params.push(query.date);
-        whereClause = 'WHERE date = $1';
+        conditions.push(`date = $${params.length}`);
       }
+      if (query && query.strategy) {
+        params.push(query.strategy);
+        conditions.push(`strategy = $${params.length}`);
+      }
+      const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
       const orderClause = buildOrderClause(sortObj);
       const result = await db.query(
-        `SELECT id, symbol, token, drop_percentage, recovery_time_days, times_recovered, last_price, date::text AS date
+        `SELECT id, symbol, token, strategy, drop_percentage, recovery_time_days, times_recovered, last_price, date::text AS date
          FROM shortlisted_stocks
          ${whereClause}
          ${orderClause}`,
@@ -187,23 +208,31 @@ const ShortlistedStock = {
 
   deleteMany: async (query = {}) => {
     const db = getPool();
+    const params = [];
+    const conditions = [];
     if (query && query.date) {
-      await db.query('DELETE FROM shortlisted_stocks WHERE date = $1', [query.date]);
-    } else {
-      await db.query('DELETE FROM shortlisted_stocks');
+      params.push(query.date);
+      conditions.push(`date = $${params.length}`);
     }
+    if (query && query.strategy) {
+      params.push(query.strategy);
+      conditions.push(`strategy = $${params.length}`);
+    }
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    await db.query(`DELETE FROM shortlisted_stocks ${whereClause}`, params);
   },
 
   create: async (stockData) => {
     const db = getPool();
     const result = await db.query(
       `INSERT INTO shortlisted_stocks (
-        symbol, token, drop_percentage, recovery_time_days, times_recovered, last_price, date
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
-      RETURNING id, symbol, token, drop_percentage, recovery_time_days, times_recovered, last_price, date::text AS date`,
+        symbol, token, strategy, drop_percentage, recovery_time_days, times_recovered, last_price, date
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      RETURNING id, symbol, token, strategy, drop_percentage, recovery_time_days, times_recovered, last_price, date::text AS date`,
       [
         stockData.symbol,
         String(stockData.token),
+        stockData.strategy || 'strategy1',
         stockData.dropPercentage,
         stockData.recoveryTimeDays,
         stockData.timesRecovered,
@@ -263,15 +292,22 @@ const Trade = {
     return res.rows.map(mapTradeRow);
   },
 
-  findOpen: async () => {
+  findOpen: async ({ strategy } = {}) => {
     const db = getPool();
+    if (strategy) {
+      const res = await db.query(
+        `SELECT * FROM trades WHERE status = 'OPEN' AND strategy = $1 ORDER BY buy_time ASC, id ASC`,
+        [strategy]
+      );
+      return res.rows.map(mapTradeRow);
+    }
     const res = await db.query(
       `SELECT * FROM trades WHERE status = 'OPEN' ORDER BY buy_time ASC, id ASC`
     );
     return res.rows.map(mapTradeRow);
   },
 
-  getHistory: async ({ fromDate, toDate, status, symbol, limit = 500 } = {}) => {
+  getHistory: async ({ fromDate, toDate, status, symbol, strategy, limit = 500 } = {}) => {
     const db = getPool();
     const conditions = [];
     const params = [];
@@ -287,6 +323,10 @@ const Trade = {
     if (status && (status === 'OPEN' || status === 'CLOSED')) {
       params.push(status);
       conditions.push(`status = $${params.length}`);
+    }
+    if (strategy) {
+      params.push(strategy);
+      conditions.push(`strategy = $${params.length}`);
     }
     if (symbol && symbol.trim()) {
       params.push(`%${symbol.trim().toUpperCase()}%`);
@@ -305,7 +345,7 @@ const Trade = {
     return res.rows.map(mapTradeRow);
   },
 
-  getDailyPnl: async ({ fromDate, toDate, symbol } = {}) => {
+  getDailyPnl: async ({ fromDate, toDate, symbol, strategy } = {}) => {
     const db = getPool();
     const conditions = [];
     const params = [];
@@ -317,6 +357,10 @@ const Trade = {
     if (toDate) {
       params.push(toDate);
       conditions.push(`DATE(COALESCE(sell_time, buy_time) AT TIME ZONE 'Asia/Kolkata') <= $${params.length}`);
+    }
+    if (strategy) {
+      params.push(strategy);
+      conditions.push(`strategy = $${params.length}`);
     }
     if (symbol && symbol.trim()) {
       params.push(`%${symbol.trim().toUpperCase()}%`);
@@ -365,7 +409,7 @@ const Trade = {
     });
   },
 
-  executeBuyBatch: async (orders, { holdMinutes = 10 } = {}) =>
+  executeBuyBatch: async (orders, { holdMinutes = 10, strategy = 'strategy1' } = {}) =>
     withTransaction(async (client) => {
       const walletRes = await client.query(
         'SELECT id, initial_balance, balance FROM wallet WHERE id = 1 FOR UPDATE'
@@ -393,14 +437,15 @@ const Trade = {
       for (const order of orders) {
         const insertRes = await client.query(
           `INSERT INTO trades (
-            symbol, token, quantity, buy_price, target_price, invested_amount, status, buy_time, expires_at
+            symbol, token, strategy, quantity, buy_price, target_price, invested_amount, status, buy_time, expires_at
           ) VALUES (
-            $1, $2, $3, $4, $5, $6, 'OPEN', NOW(), NOW() + ($7 * INTERVAL '1 minute')
+            $1, $2, $3, $4, $5, $6, $7, 'OPEN', NOW(), NOW() + ($8 * INTERVAL '1 minute')
           )
           RETURNING *`,
           [
             order.symbol,
             String(order.token),
+            order.strategy || strategy,
             order.quantity,
             order.buyPrice,
             order.targetPrice,

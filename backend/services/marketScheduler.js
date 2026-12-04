@@ -71,7 +71,50 @@ const waitForRedisTicks = async (
   return 0;
 };
 
-const runFullTradingPipeline = async ({ limit = 20 } = {}) => {
+const executeSingleStrategyPipeline = async ({
+  strategy,
+  limit = 20,
+  budgetFraction = 1,
+}) => {
+  const tag = strategy === 'strategy2' ? 'S2' : 'S1';
+
+  currentStage = `${strategy}:recommending`;
+  console.log(`[Pipeline ${tag}] Step 1/3: Finding recommended stocks (${strategy})...`);
+  const stocks = await recommendStocks({ limit, strategy });
+  if (!stocks || stocks.length === 0) {
+    console.log(`[Pipeline ${tag}] No stocks matched criteria.`);
+    return { strategy, recommended: 0, streamed: 0, traded: 0 };
+  }
+
+  const tokens = [...new Set(stocks.map((s) => String(s.token)).filter(Boolean))];
+
+  currentStage = `${strategy}:preparing_data`;
+  console.log(`[Pipeline ${tag}] Step 2/3: Preparing data stream for ${tokens.length} tokens...`);
+  await dataLoaderClient.startStream({ tokens, exchangeType: 1, mode: 2 });
+
+  currentStage = `${strategy}:waiting_for_ticks`;
+  const readyCount = await waitForRedisTicks(tokens);
+  if (readyCount === 0) {
+    throw new Error(`[${tag}] Timed out waiting for live market ticks in Redis`);
+  }
+
+  currentStage = `${strategy}:starting_trades`;
+  console.log(`[Pipeline ${tag}] Step 3/3: Starting trades (${readyCount} tokens priced in Redis)...`);
+  const tradeResult = await tradeEngine.startTrades({
+    tokens,
+    strategy,
+    budgetFraction,
+  });
+
+  return {
+    strategy,
+    recommended: stocks.length,
+    streamed: tokens.length,
+    traded: tradeResult.trades ? tradeResult.trades.length : 0,
+  };
+};
+
+const runFullTradingPipeline = async ({ strategy = 'all', limit = 20 } = {}) => {
   if (running) {
     throw new Error('Scheduled trading pipeline is already running');
   }
@@ -81,42 +124,34 @@ const runFullTradingPipeline = async ({ limit = 20 } = {}) => {
   lastRunAt = new Date().toISOString();
 
   try {
-    currentStage = 'recommending';
-    console.log('[Scheduler 09:15 IST] Step 1/3: Finding recommended stocks...');
-    const stocks = await recommendStocks({ limit });
-    if (!stocks || stocks.length === 0) {
-      currentStage = 'idle';
-      lastSummary = { recommended: 0, streamed: 0, traded: 0 };
-      console.log('[Scheduler 09:15 IST] No stocks matched criteria today.');
+    if (strategy === 'strategy1' || strategy === 'strategy2') {
+      const result = await executeSingleStrategyPipeline({
+        strategy,
+        limit,
+        budgetFraction: 1,
+      });
+      lastSummary = { [strategy]: result };
       return lastSummary;
     }
 
-    const tokens = [...new Set(stocks.map((s) => String(s.token)).filter(Boolean))];
+    // Run both Strategy 1 and Strategy 2 sequentially, allocating 50% to S1 and remainder to S2
+    const s1Result = await executeSingleStrategyPipeline({
+      strategy: 'strategy1',
+      limit,
+      budgetFraction: 0.5,
+    });
+    const s2Result = await executeSingleStrategyPipeline({
+      strategy: 'strategy2',
+      limit,
+      budgetFraction: 1,
+    });
 
-    currentStage = 'preparing_data';
-    console.log(`[Scheduler 09:15 IST] Step 2/3: Preparing data stream for ${tokens.length} tokens...`);
-    await dataLoaderClient.startStream({ tokens, exchangeType: 1, mode: 2 });
-
-    currentStage = 'waiting_for_ticks';
-    const readyCount = await waitForRedisTicks(tokens);
-    if (readyCount === 0) {
-      throw new Error('Timed out waiting for live market ticks in Redis after starting stream');
-    }
-
-    currentStage = 'starting_trades';
-    console.log(`[Scheduler 09:15 IST] Step 3/3: Starting trades (${readyCount} tokens priced in Redis)...`);
-    const tradeResult = await tradeEngine.startTrades({ tokens });
-
-    lastSummary = {
-      recommended: stocks.length,
-      streamed: tokens.length,
-      traded: tradeResult.trades ? tradeResult.trades.length : 0,
-    };
-    console.log('[Scheduler 09:15 IST] Pipeline complete:', lastSummary);
+    lastSummary = { strategy1: s1Result, strategy2: s2Result };
+    console.log('[Pipeline All] Complete:', lastSummary);
     return lastSummary;
   } catch (error) {
     lastError = error.message;
-    console.error('[Scheduler 09:15 IST] Pipeline error:', error.message);
+    console.error('[Pipeline] Error:', error.message);
     throw error;
   } finally {
     running = false;
@@ -129,7 +164,7 @@ const checkScheduleTick = async () => {
   if (!shouldTriggerAt(now)) return;
   const { istDate } = getIstClockParts(now);
   lastTriggeredIstDate = istDate;
-  runFullTradingPipeline().catch(() => {});
+  runFullTradingPipeline({ strategy: 'all' }).catch(() => {});
 };
 
 const startScheduler = () => {
@@ -137,7 +172,9 @@ const startScheduler = () => {
   schedulerTimer = setInterval(() => {
     checkScheduleTick().catch((err) => console.error('Scheduler tick error:', err.message));
   }, CHECK_INTERVAL_MS);
-  console.log('Market scheduler active: Mon-Fri at 09:15 AM IST (Recommend -> Prepare Data -> Start Trade)');
+  console.log(
+    'Market scheduler active: Mon-Fri at 09:15 AM IST (Strategy 1 + Strategy 2: Recommend -> Prepare -> Trade)'
+  );
 };
 
 const stopScheduler = () => {

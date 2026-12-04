@@ -30,10 +30,12 @@ function App() {
   const [state, setState] = useState({
     wallet: { initialBalance: 100000, balance: 100000 },
     shortlisted: [],
+    shortlisted2: [],
     trades: [],
     liveTicks: {},
     streamStatus: { state: 'stopped', ticks_produced: 0, ticks_consumed: 0, subscribed_tokens: [] },
     recommendStatus: { running: false },
+    recommendStatus2: { running: false },
     schedulerStatus: { enabled: true, running: false, stage: 'idle', schedule: '09:15 AM IST (Mon-Fri)' },
   });
   const [backendOnline, setBackendOnline] = useState(false);
@@ -102,7 +104,13 @@ function App() {
   const openTrades = state.trades.filter((t) => t.status === 'OPEN');
   const closedTrades = state.trades.filter((t) => t.status !== 'OPEN');
   const investedAmount = openTrades.reduce((sum, t) => sum + Number(t.investedAmount || 0), 0);
-  const realizedPnl = closedTrades.reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const realizedPnlS1 = closedTrades
+    .filter((t) => t.strategy !== 'strategy2')
+    .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const realizedPnlS2 = closedTrades
+    .filter((t) => t.strategy === 'strategy2')
+    .reduce((sum, t) => sum + Number(t.pnl || 0), 0);
+  const realizedPnl = realizedPnlS1 + realizedPnlS2;
   const streamRunning = state.streamStatus?.state === 'running' || state.streamStatus?.state === 'starting';
 
   return (
@@ -188,12 +196,15 @@ function App() {
         </div>
         <div className="stat-card">
           <span className="stat-label">
-            <TrendingUp size={15} /> Realized P&amp;L
+            <TrendingUp size={15} /> Realized P&amp;L (S1 / S2)
           </span>
           <strong className={`stat-value ${realizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
             {realizedPnl >= 0 ? '+' : ''}
             {formatInr(realizedPnl)}
           </strong>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            S1: {realizedPnlS1 >= 0 ? '+' : ''}{formatInr(realizedPnlS1)} | S2: {realizedPnlS2 >= 0 ? '+' : ''}{formatInr(realizedPnlS2)}
+          </span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Open / Total Trades</span>
@@ -204,7 +215,10 @@ function App() {
       </section>
 
       <section className="card" style={{ marginBottom: '1.5rem' }}>
-        <div className="controls-bar">
+        <div style={{ marginBottom: '0.65rem', fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+          STRATEGY 1 — Open &gt; Prev Close &amp; Current &gt; Open
+        </div>
+        <div className="controls-bar" style={{ marginBottom: '1rem' }}>
           <button
             className="btn btn-primary"
             disabled={busyAction !== null}
@@ -244,13 +258,96 @@ function App() {
                 'trade',
                 () => axios.post(`${API_URL}/trades/start`),
                 (data) =>
-                  `Opened ${data.trades?.length || 0} paper trade(s) (+1% target / 10m exit)`
+                  `Opened ${data.trades?.length || 0} Strategy 1 paper trade(s) (+1% / 10m)`
               )
             }
           >
             <TrendingUp size={16} />
             {busyAction === 'trade' ? 'Buying...' : '3. Start Trade'}
           </button>
+
+          <button
+            className="btn btn-outline"
+            disabled={busyAction !== null || state.schedulerStatus?.running}
+            onClick={() =>
+              runAction(
+                'run-now-1',
+                () => axios.post(`${API_URL}/scheduler/run-now-1`),
+                (data) => data.message || 'Strategy 1 full pipeline started'
+              )
+            }
+          >
+            <Zap size={15} /> Run Pipeline 1
+          </button>
+        </div>
+
+        <div style={{ marginBottom: '0.65rem', fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+          STRATEGY 2 — Open &gt; Prev Close (Any Current Price)
+        </div>
+        <div className="controls-bar" style={{ marginBottom: '1rem' }}>
+          <button
+            className="btn btn-primary"
+            disabled={busyAction !== null}
+            onClick={() =>
+              runAction(
+                'recommend-2',
+                () => axios.post(`${API_URL}/recommend-2`),
+                (data) => data.message || 'Strategy 2 stocks recommended'
+              )
+            }
+          >
+            <Search size={16} />
+            {busyAction === 'recommend-2' ? 'Screening 2...' : '1. Recommend 2'}
+          </button>
+
+          <button
+            className="btn btn-secondary"
+            disabled={busyAction !== null || (state.shortlisted2 || []).length === 0}
+            onClick={() =>
+              runAction(
+                'prepare-2',
+                () => axios.post(`${API_URL}/prepare-2`),
+                (data) =>
+                  `Streaming started for ${data.subscribed_tokens?.length || 0} tokens (Strategy 2)`
+              )
+            }
+          >
+            <Play size={16} />
+            {busyAction === 'prepare-2' ? 'Starting Stream 2...' : '2. Prepare 2'}
+          </button>
+
+          <button
+            className="btn btn-success"
+            disabled={busyAction !== null || (state.shortlisted2 || []).length === 0}
+            onClick={() =>
+              runAction(
+                'trade-2',
+                () => axios.post(`${API_URL}/trades/start-2`),
+                (data) =>
+                  `Opened ${data.trades?.length || 0} Strategy 2 paper trade(s) (+1% / 10m)`
+              )
+            }
+          >
+            <TrendingUp size={16} />
+            {busyAction === 'trade-2' ? 'Buying 2...' : '3. Start Trade 2'}
+          </button>
+
+          <button
+            className="btn btn-outline"
+            disabled={busyAction !== null || state.schedulerStatus?.running}
+            onClick={() =>
+              runAction(
+                'run-now-2',
+                () => axios.post(`${API_URL}/scheduler/run-now-2`),
+                (data) => data.message || 'Strategy 2 full pipeline started'
+              )
+            }
+          >
+            <Zap size={15} /> Run Pipeline 2
+          </button>
+        </div>
+
+        <div className="controls-bar">
 
           {streamRunning && (
             <button
@@ -328,7 +425,7 @@ function App() {
             <Zap size={15} />
             {state.schedulerStatus?.running
               ? `Running (${state.schedulerStatus.stage})...`
-              : 'Run Full Pipeline Now'}
+              : 'Run Both Pipelines Now'}
           </button>
         </div>
 
@@ -349,9 +446,17 @@ function App() {
         <section className="card">
           <div className="card-header">
             <TrendingUp size={22} />
-            <h2>Recommended Stocks (Today — {state.shortlisted.length})</h2>
+            <h2>Recommended Stocks — Strategy 1 ({state.shortlisted.length})</h2>
           </div>
           <ShortlistedStocks stocks={state.shortlisted} liveTicks={state.liveTicks} />
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <TrendingUp size={22} />
+            <h2>Recommended Stocks 2 — Strategy 2 ({(state.shortlisted2 || []).length})</h2>
+          </div>
+          <ShortlistedStocks stocks={state.shortlisted2 || []} liveTicks={state.liveTicks} />
         </section>
 
         <section className="card">

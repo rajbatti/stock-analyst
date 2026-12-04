@@ -36,6 +36,7 @@ const TradesTable = ({ trades = [], liveTicks = {}, nowMs, onSellTrade, busyActi
         <thead>
           <tr>
             <th>Symbol</th>
+            <th>Strategy</th>
             <th>Qty</th>
             <th>Buy</th>
             <th>Target (+1%)</th>
@@ -63,6 +64,11 @@ const TradesTable = ({ trades = [], liveTicks = {}, nowMs, onSellTrade, busyActi
             return (
               <tr key={trade.id}>
                 <td style={{ fontWeight: 600 }}>{trade.symbol}</td>
+                <td>
+                  <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.14)', color: '#a5b4fc' }}>
+                    {trade.strategy === 'strategy2' ? 'S2' : 'S1'}
+                  </span>
+                </td>
                 <td>{trade.quantity}</td>
                 <td>₹{Number(trade.buyPrice).toFixed(2)}</td>
                 <td>₹{Number(trade.targetPrice).toFixed(2)}</td>

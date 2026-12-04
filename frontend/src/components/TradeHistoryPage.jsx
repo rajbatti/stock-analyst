@@ -48,6 +48,7 @@ const TradeHistoryPage = () => {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [status, setStatus] = useState('');
+  const [strategy, setStrategy] = useState('strategy1');
   const [symbol, setSymbol] = useState('');
   const [selectedDay, setSelectedDay] = useState('');
 
@@ -63,6 +64,10 @@ const TradeHistoryPage = () => {
       totalRealizedPnl: 0,
       bestDay: null,
       worstDay: null,
+    },
+    byStrategy: {
+      strategy1: { summary: { totalRealizedPnl: 0, winRate: 0, closedTrades: 0, winningTrades: 0, losingTrades: 0 } },
+      strategy2: { summary: { totalRealizedPnl: 0, winRate: 0, closedTrades: 0, winningTrades: 0, losingTrades: 0 } },
     },
   });
   const [loading, setLoading] = useState(false);
@@ -81,6 +86,7 @@ const TradeHistoryPage = () => {
         if (toDate) params.to = toDate;
       }
       if (status) params.status = status;
+      if (strategy) params.strategy = strategy;
       if (symbol.trim()) params.symbol = symbol.trim();
 
       const res = await axios.get(`${API_URL}/trades/history`, { params });
@@ -90,7 +96,7 @@ const TradeHistoryPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [fromDate, toDate, status, symbol, selectedDay]);
+  }, [fromDate, toDate, status, strategy, symbol, selectedDay]);
 
   useEffect(() => {
     fetchHistory();
@@ -104,46 +110,81 @@ const TradeHistoryPage = () => {
     setSelectedDay('');
   };
 
-  const { summary, dailyPnl, trades } = data;
+  const { summary, dailyPnl, trades, byStrategy } = data;
+  const s1Summary = byStrategy?.strategy1?.summary || { totalRealizedPnl: 0, winRate: 0, closedTrades: 0, winningTrades: 0, losingTrades: 0 };
+  const s2Summary = byStrategy?.strategy2?.summary || { totalRealizedPnl: 0, winRate: 0, closedTrades: 0, winningTrades: 0, losingTrades: 0 };
   const pnlClass = summary.totalRealizedPnl >= 0 ? 'text-success' : 'text-danger';
+  const s1PnlClass = s1Summary.totalRealizedPnl >= 0 ? 'text-success' : 'text-danger';
+  const s2PnlClass = s2Summary.totalRealizedPnl >= 0 ? 'text-success' : 'text-danger';
+  const viewLabel =
+    strategy === 'strategy2' ? 'Strategy 2' : strategy === 'strategy1' ? 'Strategy 1' : 'Combined';
 
   return (
     <div>
+      <div className="page-tabs" style={{ marginBottom: '1rem' }}>
+        <button
+          className={`tab-btn ${strategy === 'strategy1' ? 'active' : ''}`}
+          onClick={() => setStrategy('strategy1')}
+        >
+          Strategy 1 P&amp;L &amp; History
+        </button>
+        <button
+          className={`tab-btn ${strategy === 'strategy2' ? 'active' : ''}`}
+          onClick={() => setStrategy('strategy2')}
+        >
+          Strategy 2 P&amp;L &amp; History
+        </button>
+        <button
+          className={`tab-btn ${strategy === '' ? 'active' : ''}`}
+          onClick={() => setStrategy('')}
+        >
+          Combined (S1 + S2)
+        </button>
+      </div>
+
       <section className="wallet-strip">
         <div className="stat-card">
           <span className="stat-label">
-            <BarChart3 size={15} /> Total Realized P&amp;L
+            <BarChart3 size={15} /> {viewLabel} P&amp;L
           </span>
           <strong className={`stat-value ${pnlClass}`}>
             {summary.totalRealizedPnl >= 0 ? '+' : ''}
             {formatInr(summary.totalRealizedPnl)}
           </strong>
-        </div>
-
-        <div className="stat-card">
-          <span className="stat-label">
-            <Award size={15} /> Win Rate
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            Win Rate: {summary.winRate}% ({summary.winningTrades}W / {summary.losingTrades}L)
           </span>
-          <strong className="stat-value">
-            {summary.winRate}%{' '}
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
-              ({summary.winningTrades}W / {summary.losingTrades}L)
-            </span>
-          </strong>
         </div>
 
         <div className="stat-card">
           <span className="stat-label">
-            <History size={15} /> Closed / Total Trades
+            <Award size={15} /> Strategy 1 Total P&amp;L
           </span>
-          <strong className="stat-value">
-            {summary.closedTrades} / {summary.totalTrades}
+          <strong className={`stat-value ${s1PnlClass}`}>
+            {s1Summary.totalRealizedPnl >= 0 ? '+' : ''}
+            {formatInr(s1Summary.totalRealizedPnl)}
           </strong>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            {s1Summary.closedTrades} closed ({s1Summary.winRate}% win)
+          </span>
         </div>
 
         <div className="stat-card">
           <span className="stat-label">
-            <Calendar size={15} /> Best Day
+            <Award size={15} /> Strategy 2 Total P&amp;L
+          </span>
+          <strong className={`stat-value ${s2PnlClass}`}>
+            {s2Summary.totalRealizedPnl >= 0 ? '+' : ''}
+            {formatInr(s2Summary.totalRealizedPnl)}
+          </strong>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            {s2Summary.closedTrades} closed ({s2Summary.winRate}% win)
+          </span>
+        </div>
+
+        <div className="stat-card">
+          <span className="stat-label">
+            <Calendar size={15} /> Best Day ({viewLabel})
           </span>
           <strong className="stat-value text-success" style={{ fontSize: '1.15rem' }}>
             {summary.bestDay
@@ -186,6 +227,14 @@ const TradeHistoryPage = () => {
             </select>
           </label>
           <label className="filter-field">
+            <span>Strategy</span>
+            <select value={strategy} onChange={(e) => setStrategy(e.target.value)}>
+              <option value="">All</option>
+              <option value="strategy1">Strategy 1</option>
+              <option value="strategy2">Strategy 2</option>
+            </select>
+          </label>
+          <label className="filter-field">
             <span>Symbol</span>
             <input
               type="text"
@@ -216,7 +265,7 @@ const TradeHistoryPage = () => {
         <section className="card">
           <div className="card-header">
             <Calendar size={22} />
-            <h2>Day-Wise P&amp;L (IST)</h2>
+            <h2>Day-Wise P&amp;L — {viewLabel} (IST)</h2>
           </div>
           {dailyPnl.length === 0 ? (
             <div className="empty-state">No day-wise P&amp;L data yet. Complete a trade to see daily performance.</div>
@@ -283,7 +332,7 @@ const TradeHistoryPage = () => {
         <section className="card">
           <div className="card-header">
             <History size={22} />
-            <h2>Trade History ({trades.length})</h2>
+            <h2>Trade History — {viewLabel} ({trades.length})</h2>
           </div>
           {trades.length === 0 ? (
             <div className="empty-state">No trades match your current filters.</div>
@@ -295,6 +344,7 @@ const TradeHistoryPage = () => {
                     <th>Buy Time (IST)</th>
                     <th>Sell Time (IST)</th>
                     <th>Symbol</th>
+                    <th>Strategy</th>
                     <th>Qty</th>
                     <th>Buy</th>
                     <th>Sell</th>
@@ -315,6 +365,11 @@ const TradeHistoryPage = () => {
                         <td style={{ fontSize: '0.85rem' }}>{formatIstTime(trade.buyTime)}</td>
                         <td style={{ fontSize: '0.85rem' }}>{formatIstTime(trade.sellTime)}</td>
                         <td style={{ fontWeight: 600 }}>{trade.symbol}</td>
+                        <td>
+                          <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.14)', color: '#a5b4fc' }}>
+                            {trade.strategy === 'strategy2' ? 'S2' : 'S1'}
+                          </span>
+                        </td>
                         <td>{trade.quantity}</td>
                         <td>₹{Number(trade.buyPrice).toFixed(2)}</td>
                         <td>

@@ -69,15 +69,16 @@ const getHistoricalData = async (token, fromDate, toDate, interval = 'ONE_DAY', 
   }
 };
 
-const getLTP = async (exchange, symboltoken, tradingsymbol = '') => {
+const getLTP = async (exchange, symboltoken) => {
   try {
-    const data = await getSmartApi().getLTPData({
-      exchange,
-      tradingsymbol,
-      symboltoken
+    const data = await getSmartApi().marketData({
+      mode: 'OHLC',
+      exchangeTokens: {
+        [exchange]: [String(symboltoken)],
+      },
     });
-    if (data.status) {
-      return data.data;
+    if (data && data.status && data.data && Array.isArray(data.data.fetched) && data.data.fetched.length > 0) {
+      return data.data.fetched[0];
     }
     return null;
   } catch (error) {

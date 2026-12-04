@@ -1,5 +1,6 @@
 const { ShortlistedStock, Wallet, Trade } = require('../db/models');
 const { getLatestTick, getLatestTicksForTokens, subscribeLiveTicks } = require('./redisClient');
+const { getIstDateString } = require('./recommender');
 
 const TARGET_MULTIPLIER = 1.01;
 const HOLD_MINUTES = 10;
@@ -130,9 +131,12 @@ const initTradeMonitor = async () => {
   }
 };
 
-const startTrades = async ({ tokens } = {}) => {
-  const today = new Date().toISOString().split('T')[0];
-  let shortlisted = await ShortlistedStock.find({ date: today }).sort({ dropPercentage: -1 });
+const startTrades = async ({ tokens, strategy = 'strategy1', budgetFraction = 1 } = {}) => {
+  const activeStrategy = strategy === 'strategy2' ? 'strategy2' : 'strategy1';
+  const today = getIstDateString();
+  let shortlisted = await ShortlistedStock.find({ date: today, strategy: activeStrategy }).sort({
+    dropPercentage: -1,
+  });
 
   if (Array.isArray(tokens) && tokens.length > 0) {
     const tokenSet = new Set(tokens.map((t) => String(t).trim()));
@@ -140,18 +144,19 @@ const startTrades = async ({ tokens } = {}) => {
   }
 
   if (shortlisted.length === 0) {
+    const label = activeStrategy === 'strategy2' ? 'Recommend 2' : 'Recommend Stocks';
     throw createHttpError(
-      "No shortlisted stocks found for today. Click 'Recommend Stocks' first.",
+      `No shortlisted stocks found for today (${activeStrategy}). Click '${label}' first.`,
       400
     );
   }
 
-  const openTrades = await Trade.findOpen();
+  const openTrades = await Trade.findOpen({ strategy: activeStrategy });
   const openTokenSet = new Set(openTrades.map((t) => String(t.token)));
   const candidates = shortlisted.filter((s) => !openTokenSet.has(String(s.token)));
 
   if (candidates.length === 0) {
-    throw createHttpError('All shortlisted stocks already have open trades.', 400);
+    throw createHttpError(`All shortlisted stocks for ${activeStrategy} already have open trades.`, 400);
   }
 
   const ticksByToken = await getLatestTicksForTokens(candidates.map((s) => s.token));
@@ -164,8 +169,9 @@ const startTrades = async ({ tokens } = {}) => {
     .filter(Boolean);
 
   if (pricedCandidates.length === 0) {
+    const prepLabel = activeStrategy === 'strategy2' ? 'Prepare 2' : 'Prepare Data';
     throw createHttpError(
-      "No live prices found in Redis yet. Run 'Prepare Data' first and wait for ticks.",
+      `No live prices found in Redis yet. Run '${prepLabel}' first and wait for ticks.`,
       400
     );
   }
@@ -175,7 +181,8 @@ const startTrades = async ({ tokens } = {}) => {
     throw createHttpError('Insufficient wallet balance to open new trades.', 400);
   }
 
-  const perStockBudget = wallet.balance / pricedCandidates.length;
+  const fraction = Math.min(Math.max(Number(budgetFraction) || 1, 0.05), 1);
+  const perStockBudget = (wallet.balance * fraction) / pricedCandidates.length;
   const orders = [];
 
   for (const { stock, ltp } of pricedCandidates) {
@@ -189,6 +196,7 @@ const startTrades = async ({ tokens } = {}) => {
     orders.push({
       symbol: stock.symbol,
       token: String(stock.token),
+      strategy: activeStrategy,
       quantity,
       buyPrice,
       targetPrice,
@@ -203,7 +211,10 @@ const startTrades = async ({ tokens } = {}) => {
     );
   }
 
-  const result = await Trade.executeBuyBatch(orders, { holdMinutes: HOLD_MINUTES });
+  const result = await Trade.executeBuyBatch(orders, {
+    holdMinutes: HOLD_MINUTES,
+    strategy: activeStrategy,
+  });
   await ensureMonitorRunning();
   return result;
 };
